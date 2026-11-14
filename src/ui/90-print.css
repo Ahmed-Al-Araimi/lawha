@@ -1,0 +1,42 @@
+/* Print / PDF. The app adds html.is-printing just before the browser snapshots the page, so charts are
+   already sized for the fixed print width (960px: Letter landscape leaves 979px between 10mm margins, A4 1047px) and for
+   the shorter print rows: a landscape page then holds the KPI row and two chart rows, or three chart rows. */
+html.is-printing { --row-h: 44px; }
+html.is-printing .stage { scrollbar-gutter: auto; }
+html.is-printing .grid,
+html.is-printing .stage-head { inline-size: 960px; }
+/* Tables do not scroll on paper: the card grows with its (capped) rows and every column fits the width. */
+html.is-printing .card--table { block-size: auto; min-block-size: calc(var(--h) * (var(--row-h) + var(--gap)) - var(--gap)); }
+html.is-printing .card--table .card-body { flex: none; }
+html.is-printing .card--table .card-viz { block-size: auto; overflow: visible; }
+html.is-printing .card-state .btn, html.is-printing .state-actions, html.is-printing .zero-note .btn { display: none; }
+
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  html, body { block-size: auto; overflow: visible; background: #fff; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #app, .shell, .sheet, .stage, .stage-canvas { display: block; block-size: auto; overflow: visible; }
+  .topbar, .panel, .tabsrow, #xd-layer, #xd-toasts, #xd-dropveil, .focus-veil,
+  .card-actions, .card-resize, .card-grip, .slicer-more, .slicer-side .btn, .chip-x, .grid-ghost, .slicers-hint { display: none !important; }
+  .sheet { margin: 0; border: 0; border-radius: 0; background: #fff; }
+  .stage-head { position: static; padding: 0 0 12px; border: 0; }
+  .stage-canvas { padding: 0; }
+  .print-title { position: static; inline-size: auto; block-size: auto; clip-path: none; white-space: normal; display: block; margin-block-end: 8px; font-size: 20px; line-height: 28px; font-weight: 600; }
+  .slicerbar { border: 0; padding: 0; block-size: auto; flex-wrap: wrap; }
+  .slicers { flex-wrap: wrap; overflow: visible; block-size: auto; -webkit-mask-image: none !important; mask-image: none !important; }
+  .slicerbar[hidden] { display: none !important; }
+  /* A filter nobody set says nothing on paper: only the active ones are printed, on one line with the row count. */
+  .slicer:not(.is-active) { display: none; }
+  .slicer-side { margin-inline-start: 0; }
+  .grid, .stage-head { inline-size: 960px; }
+  /* Rows keep the print row height but may grow, so a table card pushes what follows instead of overlapping it. */
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(var(--row-h), auto); gap: var(--gap); block-size: auto; }
+  .card {
+    position: static; inline-size: auto; block-size: auto;
+    grid-column: calc(var(--x) + 1) / span var(--w); grid-row: calc(var(--y) + 1) / span var(--h);
+    break-inside: avoid; outline: 0 !important; border-color: #d9dede; box-shadow: none;
+  }
+  .card--table { break-inside: auto; min-block-size: 0; }
+  .card--table .card-head { break-after: avoid; }
+  .card.is-focus { position: static; inset: auto; }
+}

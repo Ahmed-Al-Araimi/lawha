@@ -1,0 +1,83 @@
+/* Lawha design tokens. Style: framed sheet. The chrome is one tinted frame, the work sits on a
+   sheet with a 1px edge and no shadow. Colour is spent on data; the primary action is near-black. */
+:root {
+  --font: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* light: a frame tinted one low-chroma step toward the product's teal */
+  --frame: #f1f5f5;
+  --surface: #ffffff;
+  --raised: #f5f7f7;
+  --active: #e8eded;
+  --border: #e2e8e8;
+  --rule: #edf1f1;
+  --control: #8a9395; /* control outlines: 3.1:1 on the white sheet (WCAG 1.4.11) */
+  --text: #101516;
+  --muted: #566062;
+  --faint: #667073;
+  --primary: #141a1b;
+  --on-primary: #ffffff;
+  --accent: #1b6c80;
+  --accent-soft: #e3f0f3;
+  --mark-accent: #58c2d6;
+  --positive: #1e7b4f;
+  --positive-soft: #ebf6ef;
+  --positive-edge: #c4e3cf;
+  --negative: #c4242a;
+  --negative-soft: #ffedea;
+  --warning: #8a4b0f;
+  --warning-soft: #fff8e6;
+  --warning-edge: #f1d58a;
+  --grid: #e4e9e9;
+  --veil: rgba(16, 21, 22, 0.42);
+  --shadow-float: 0 12px 32px rgba(16, 21, 22, 0.14), 0 2px 6px rgba(16, 21, 22, 0.08);
+
+  --radius-sheet: 16px;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-chip: 4px;
+  --gap: 16px;
+  --pad: 24px;
+  --row-h: 60px;
+  --control-h: 32px;
+  --panel-w: 328px;
+
+  --fs-title: 24px;
+  --fs-section: 16px;
+  --fs-body: 14px;
+  --fs-small: 12px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --fast: 120ms;
+  --med: 180ms;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --frame: #0a0b0b;
+  --surface: #121313;
+  --raised: #1a1c1c;
+  --active: #242727;
+  --border: #272a2a;
+  --rule: #1c1f1f;
+  --control: #6b7272; /* 3.8:1 on the dark sheet */
+  --text: #f3f5f5;
+  --muted: #b4baba;
+  --faint: #959c9c;
+  --primary: #f3f5f5;
+  --on-primary: #0a0b0b;
+  --accent: #58c2d6;
+  --accent-soft: #11292e;
+  --mark-accent: #1b6c80;
+  --positive: #3fc07a;
+  --positive-soft: #0e1f16;
+  --positive-edge: #1f4330;
+  --negative: #e5566f;
+  --negative-soft: #2c1a20;
+  --warning: #e0b25a;
+  --warning-soft: #241d0f;
+  --warning-edge: #4a3b17;
+  --grid: #2a2d2d;
+  --veil: rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}

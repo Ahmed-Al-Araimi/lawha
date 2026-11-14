@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-first="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:">
+<meta name="color-scheme" content="light dark">
+<title>Lawha · لوحة — AI Vision</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="mode.css">
+</head>
+<body>
+<main class="sheet" aria-labelledby="q-en">
+  <header class="brand">
+    <img class="mark" src="icon.svg" alt="" width="52" height="52">
+    <div class="names">
+      <div class="word"><span lang="en" dir="ltr">Lawha</span><span class="dot" aria-hidden="true">·</span><span lang="ar" dir="rtl">لوحة</span></div>
+      <div class="by bi">
+        <span lang="en" dir="ltr">Excel to dashboard · by <b>AI Vision</b></span>
+        <span lang="ar" dir="rtl">من Excel إلى لوحة معلومات · من إنتاج <b>AI Vision</b></span>
+      </div>
+    </div>
+    <span class="ver" id="ver" dir="ltr"></span>
+  </header>
+
+  <h1 class="q bi">
+    <span id="q-en" lang="en" dir="ltr">How should Lawha start?</span>
+    <span id="q-ar" lang="ar" dir="rtl">كيف تريد تشغيل «لوحة»؟</span>
+  </h1>
+
+  <div class="choices" role="group" aria-labelledby="q-en q-ar">
+    <button class="choice" id="offline" type="button" data-mode="offline" aria-describedby="offline-en offline-ar">
+      <span class="top">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3l7 3v5.5c0 4.3-2.9 8-7 9.5-4.1-1.5-7-5.2-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="badge bi row"><span lang="en" dir="ltr">Recommended</span><span class="sep" aria-hidden="true">·</span><span lang="ar" dir="rtl">مُوصى به</span></span>
+      </span>
+      <span class="title bi"><span lang="en" dir="ltr">Offline</span><span lang="ar" dir="rtl">دون اتصال</span></span>
+      <span class="text bi">
+        <span id="offline-en" lang="en" dir="ltr">Uses the version built into this app. Nothing connects to the internet: no updates, no web requests.</span>
+        <span id="offline-ar" lang="ar" dir="rtl">يستخدم النسخة المضمّنة في التطبيق. لا يتصل أي شيء بالإنترنت: لا تحديثات ولا طلبات ويب.</span>
+      </span>
+      <span class="go bi row" aria-hidden="true"><span lang="en" dir="ltr">Start offline</span><span class="sep">·</span><span lang="ar" dir="rtl">ابدأ في وضع «دون اتصال»</span></span>
+    </button>
+
+    <button class="choice" id="online" type="button" data-mode="online" aria-describedby="online-en online-ar">
+      <span class="top">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.8 9.5h16.4M3.8 14.5h16.4M12 3.5c-2.3 2.3-3.4 5.2-3.4 8.5s1.1 6.2 3.4 8.5c2.3-2.3 3.4-5.2 3.4-8.5S14.3 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </span>
+      </span>
+      <span class="title bi"><span lang="en" dir="ltr">Online</span><span lang="ar" dir="rtl">متصل</span></span>
+      <span class="text bi">
+        <span id="online-en" lang="en" dir="ltr">Loads the latest version from GitHub and checks for app updates. Your files are still processed only on this computer.</span>
+        <span id="online-ar" lang="ar" dir="rtl">يحمّل أحدث نسخة من GitHub ويبحث عن تحديثات التطبيق. تبقى معالجة ملفاتك على هذا الجهاز فقط.</span>
+      </span>
+      <span class="go bi row" aria-hidden="true"><span lang="en" dir="ltr">Start online</span><span class="sep">·</span><span lang="ar" dir="rtl">ابدأ في الوضع المتصل</span></span>
+    </button>
+  </div>
+
+  <label class="remember">
+    <input type="checkbox" id="remember">
+    <span class="box" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.4l2.9 2.9 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="bi">
+      <span lang="en" dir="ltr">Remember my choice <small>(to choose again later: About → Change start mode, or hold Shift until this window appears)</small></span>
+      <span lang="ar" dir="rtl">تذكّر اختياري <small>(للاختيار من جديد لاحقاً: حول «لوحة» ← تغيير وضع التشغيل، أو اضغط مع الاستمرار على Shift حتى تظهر هذه النافذة)</small></span>
+    </span>
+  </label>
+
+  <section class="promise" aria-label="Privacy">
+    <svg class="lock" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V7.8a3.5 3.5 0 017 0v2.7" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>
+    <p class="bi">
+      <span lang="en" dir="ltr">Both modes: your data never leaves this computer. Offline mode works 100% without the internet.</span>
+      <span lang="ar" dir="rtl">في الوضعين: بياناتك لا تغادر جهازك أبداً. ووضع «دون اتصال» يعمل دون إنترنت بالكامل.</span>
+    </p>
+  </section>
+
+  <footer class="credit">
+    <p class="bi">
+      <span lang="en" dir="ltr">Prepared by <b>Ahmed Al Araimi</b> — AI &amp; Cybersecurity Expert</span>
+      <span lang="ar" dir="rtl">إعداد: <b>أحمد العريمي</b> — خبير الذكاء الاصطناعي والأمن السيبراني</span>
+    </p>
+    <span class="copy" dir="ltr">© 2026 Ahmed Al Araimi · AI Vision</span>
+  </footer>
+</main>
+<script src="mode.js"></script>
+</body>
+</html>

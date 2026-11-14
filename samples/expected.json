@@ -1,0 +1,11 @@
+{
+  "sales-ar": {
+    "rows": 600,
+    "qtyTotal": 7750,
+    "amtTotal": 466476.67
+  },
+  "messy-mixed": {
+    "rows": 120,
+    "total": 122587.642
+  }
+}

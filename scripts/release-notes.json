@@ -1,0 +1,6 @@
+{
+  "1.0.0": {
+    "en": "First desktop release: one portable exe for Windows 10/11. Choose Offline (nothing connects to the internet) or Online (latest web version and automatic updates) when Lawha starts.",
+    "ar": "أول إصدار لسطح المكتب: ملف exe محمول واحد لنظامي Windows 10 و 11. اختر عند التشغيل وضع «دون اتصال» (لا يتصل أي شيء بالإنترنت) أو «متصل» (أحدث نسخة من الويب وتحديثات تلقائية)."
+  }
+}

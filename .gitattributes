@@ -1,0 +1,6 @@
+docs/** -text
+dist/** -text
+*.png binary
+*.xlsx binary
+*.ico binary
+*.bmp binary

@@ -1,0 +1,91 @@
+{
+  "name": "lawha-excel-dashboard-studio",
+  "productName": "Lawha",
+  "version": "1.0.0",
+  "description": "Lawha (لوحة) by AI Vision: Excel and CSV to interactive dashboards, fully offline",
+  "main": "desktop/main.js",
+  "homepage": "https://github.com/Ahmed-Al-Araimi/lawha",
+  "author": {
+    "name": "Ahmed Al Araimi"
+  },
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node scripts/build.mjs",
+    "samples": "node scripts/make-samples.mjs",
+    "e2e": "node tests/e2e.mjs",
+    "desktop": "node scripts/desktop-prepare.mjs && electron . --dev",
+    "desktop:icon": "node scripts/desktop-icon.mjs",
+    "dist:exe": "node scripts/dist-exe.mjs",
+    "e2e:desktop": "node tests/desktop.e2e.mjs",
+    "test:all": "node scripts/test-all.mjs"
+  },
+  "keywords": [],
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "echarts": "^5.5.1",
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0",
+    "puppeteer-core": "^25.17.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "private": true,
+  "build": {
+    "appId": "com.aivision.lawha",
+    "productName": "Lawha",
+    "copyright": "© 2026 Ahmed Al Araimi · AI Vision",
+    "extraMetadata": {
+      "author": {
+        "name": "AI Vision"
+      },
+      "description": "Lawha"
+    },
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "desktop/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "build/stage/Lawha.html",
+        "to": "Lawha.html"
+      }
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US",
+      "ar"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "legalTrademarks": "AI Vision",
+      "signAndEditExecutable": true
+    },
+    "portable": {
+      "artifactName": "Lawha-${version}-portable.exe",
+      "requestExecutionLevel": "user",
+      "splashImage": "build/splash.bmp"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
+  }
+}

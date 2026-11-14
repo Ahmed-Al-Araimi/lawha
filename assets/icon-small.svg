@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <title>Lawha by AI Vision (small sizes)</title>
+  <!-- The 16-24 px frames of build/icon.ico: the same tile with a stronger rim and only the three rising columns,
+       which stay distinct at that size (scripts/desktop-icon.mjs). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f4043"/>
+      <stop offset="1" stop-color="#11181a"/>
+    </linearGradient>
+  </defs>
+  <rect x="48" y="48" width="928" height="928" rx="200" fill="url(#bg)" stroke="#6b8287" stroke-width="64"/>
+  <rect x="196" y="580" width="184" height="252" rx="36" fill="#ffffff" opacity=".85"/>
+  <rect x="420" y="404" width="184" height="428" rx="36" fill="#ffffff" opacity=".95"/>
+  <rect x="644" y="208" width="184" height="624" rx="36" fill="#58c2d6"/>
+</svg>
