@@ -13,7 +13,7 @@ function checkDashboard(dash, t) {
   assert.ok(dash.title && typeof dash.title === 'string');
   assert.ok(dash.lang === 'ar' || dash.lang === 'en');
   assert.equal(dash.theme, 'light');
-  assert.equal(dash.palette, 'default');
+  assert.equal(dash.palette, 'muscat');
   assert.equal(dash.sheet, t.name);
   assert.equal(dash.pages.length, 1);
   const names = new Set(t.columns.map((c) => c.name));

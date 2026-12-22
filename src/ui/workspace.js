@@ -30,11 +30,16 @@
     el.zero = h('div.notice.zero-note', { hidden: true, role: 'status' });
     // The credit under the cards shows in a shared (exported) copy and on paper; the PNG draws its own.
     el.credit = app.brand.madeWith();
-    el.stage = h('main.stage', null, [h('div.stage-head', null, [el.printTitle, el.tabs, el.slicers]), h('div.stage-canvas', null, [el.zero, el.grid, el.credit])]);
+    el.insights = h('section.notes-strip', { hidden: true, 'aria-label': t('insights.title') });
+    el.stage = h('main.stage', null, [h('div.stage-head', null, [el.printTitle, el.tabs, el.slicers]), h('div.stage-canvas', null, [el.zero, el.insights, el.grid, el.credit])]);
     el.scroll = el.stage;
     el.panel = h('aside.panel', { hidden: true });
     el.sheet = h('div.sheet', null, [el.stage, el.panel]);
-    el.shell = h('div.shell', { class: s.embedded ? 'is-embedded' : '' }, [el.top, el.sheet]);
+    // Phone: a bar at the thumb instead of a row of buttons at the top (hidden by the style sheet on wider screens).
+    el.nav = app.mobile.nav();
+    el.filterVeil = h('div.filter-veil', { hidden: true, on: { click: function () { app.mobile.filters(false); } } });
+    el.shell = h('div.shell.shell--work', { class: s.embedded ? 'is-embedded' : '' }, [el.top, el.sheet, el.filterVeil, el.nav]);
+    app.mobile.swipe(el.stage);
     root.appendChild(el.shell);
     gridBound = null;
     bindGrid();
@@ -79,15 +84,15 @@
     if (s.embedded) metaBits.push(h('span.pill', { text: t('top.sharedCopy') }));
 
     var editBtn = D().btn({
-      label: s.edit ? t('top.done') : t('top.edit'), icon: s.edit ? 'check' : 'edit', kind: s.edit ? 'primary' : 'ghost',
+      label: s.edit ? t('top.done') : t('top.edit'), icon: s.edit ? 'check' : 'edit', kind: s.edit ? 'primary' : 'ghost', class: 'btn--edit',
       pressed: s.edit, onClick: function () { W.setEdit(!st().edit); }
     });
     var exportBtn = D().btn({ label: t('top.export'), icon: 'download', caret: true, onClick: function () { exportMenu(exportBtn); } });
     exportBtn.setAttribute('aria-haspopup', 'menu');
     var lookBtn = D().btn({ label: t('top.appearance'), icon: 'palette', iconOnly: true, onClick: function () { lookMenu(lookBtn); } });
     lookBtn.setAttribute('aria-haspopup', 'menu');
-    W.el.undo = D().btn({ label: t('top.undo'), icon: D().isRTL() ? 'redo' : 'undo', iconOnly: true, kind: 'quiet', onClick: app.undo });
-    W.el.redo = D().btn({ label: t('top.redo'), icon: D().isRTL() ? 'undo' : 'redo', iconOnly: true, kind: 'quiet', onClick: app.redo });
+    W.el.undo = D().btn({ label: t('top.undo'), icon: D().isRTL() ? 'redo' : 'undo', iconOnly: true, kind: 'quiet', class: 'btn--edit', onClick: app.undo });
+    W.el.redo = D().btn({ label: t('top.redo'), icon: D().isRTL() ? 'undo' : 'redo', iconOnly: true, kind: 'quiet', class: 'btn--edit', onClick: app.redo });
 
     var langBtn = D().btn({ label: s.lang === 'ar' ? 'English' : 'العربية', class: 'btn--lang', kind: 'quiet', title: t('top.language'), onClick: function () { app.setLang(st().lang === 'ar' ? 'en' : 'ar', true); } });
     var themeBtn = D().btn({ label: s.theme === 'dark' ? t('top.light') : t('top.dark'), icon: s.theme === 'dark' ? 'sun' : 'moon', iconOnly: true, kind: 'quiet', onClick: function () { app.setTheme(st().theme === 'dark' ? 'light' : 'dark'); } });
@@ -146,6 +151,7 @@
       { label: t('export.importSpec'), icon: 'upload', onSelect: function () { XD.exporter.importSpec(); } }
     ], { align: 'end' });
   }
+  W.lookMenu = lookMenu;
   function lookMenu(anchor) {
     var s = st();
     var items = [{ heading: t('look.palette') }];
@@ -194,6 +200,15 @@
     });
     if (s.edit) list.appendChild(D().btn({ label: t('page.add'), icon: 'plus', iconOnly: true, kind: 'quiet', onClick: addPage }));
     el.appendChild(list);
+    el.classList.toggle('is-single', s.dash.pages.length < 2 && !s.edit);
+    if (!s.edit) {
+      var hidden = app.insights.hidden();
+      el.appendChild(h('div.tabs-tools', null, [
+        app.ask.trigger(),
+        hidden ? D().btn({ label: t('insights.show'), icon: 'bulb', iconOnly: true, kind: 'quiet', onClick: app.insights.toggle }) : null,
+        D().btn({ label: t('present.start'), icon: 'screen', kind: 'ghost', class: 'btn--present', onClick: function () { app.present.start(); } })
+      ]));
+    }
     if (s.edit) {
       var addV = D().btn({ label: t('edit.addVisual'), icon: 'plus', kind: 'ghost', onClick: function () { W.pickVisual(addV); } });
       var addS = D().btn({ label: t('slicer.add'), icon: 'filter', kind: 'ghost', onClick: function () { app.slicers.pickField(addS); } });
@@ -389,6 +404,8 @@
     }
     c.el.setAttribute('aria-label', title);
     c.el.classList.toggle('card--kpi', v.type === 'kpi');
+    c.el.classList.toggle('card--hero', v.type === 'kpi' && !!v.highlight);
+    cardFilters(c, v);
     c.el.classList.toggle('card--table', viewType(v) === 'table' || v.type === 'matrix');
     c.el.classList.toggle('is-selected', !!s.edit && s.selected === v.id);
     var focused = s.focusId === v.id;
@@ -401,7 +418,18 @@
     if (s.edit) { c.el.tabIndex = 0; c.el.setAttribute('aria-description', t('a11y.cardEdit')); }
     else { c.el.removeAttribute('tabindex'); c.el.removeAttribute('aria-description'); }
   }
-  var CHARTS = /^(bar|column|line|area|combo|pie|donut|treemap|scatter)$/;
+  // A card with filters of its own says so next to its title.
+  function cardFilters(c, v) {
+    var list = (v.filters || []).filter(function (f) { return f && f.field != null; }), text = '';
+    if (list.length && st().model) { try { text = list.map(function (f) { return XD.ask.describe(f, st().model, st().lang, st().digits); }).join(t('common.listSep')); } catch (_) { text = list.map(function (f) { return f.field; }).join(t('common.listSep')); } }
+    if (c.filterText === text) return;
+    c.filterText = text;
+    if (c.filterEl) { c.filterEl.remove(); c.filterEl = null; }
+    if (!text) return;
+    c.filterEl = h('span.card-filter', { title: text }, [D().icon('filter', 12), h('bdi', { text: text })]);
+    c.titleEl.parentNode.insertBefore(c.filterEl, c.titleEl.nextSibling);
+  }
+  var CHARTS = /^(bar|column|line|area|combo|pie|donut|treemap|scatter|heatmap|radar|funnel|waterfall|sunburst|sankey|race)$/;
   // A chart can be read as a table for a while (keyboard and screen-reader friendly); nothing is saved.
   function viewType(v) { return st().tableView[v.id] && CHARTS.test(v.type) && v.dimension ? 'table' : v.type; }
   function cardMenu(id, anchor) {
@@ -413,6 +441,7 @@
       items.push({ label: t('card.duplicate'), icon: 'copy', onSelect: function () { W.duplicateVisual(id); } });
     }
     items.push({ label: s.focusId === id ? t('card.unfocus') : t('card.focus'), icon: s.focusId === id ? 'minimize' : 'maximize', onSelect: function () { W.setFocus(s.focusId === id ? null : id); } });
+    if (v && app.insights.canExplain(v)) items.push({ label: t('insights.explain'), icon: 'swap', onSelect: function () { app.insights.explain(v); } });
     if (v && CHARTS.test(v.type) && v.dimension) {
       var asTable = !!s.tableView[id];
       items.push({ label: asTable ? t('card.asChart') : t('card.asTable'), icon: asTable ? 'layout' : 'rows', onSelect: function () {
@@ -547,6 +576,8 @@
   function afterDraw() {
     normKpis();
     zeroNote();
+    app.insights.refresh();
+    app.mobile.badge();
   }
   // KPI cards that sit side by side show their figures at one size: the smallest any of them needs.
   function normKpis() {
@@ -626,6 +657,7 @@
   W.setEdit = function (on) {
     var s = st();
     s.edit = !!on;
+    app.mobile.filters(false);
     if (s.edit) { if (!s.panel) s.panel = 'props'; }
     else { s.selected = null; if (s.panel === 'props') s.panel = null; }
     W.renderTop();

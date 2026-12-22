@@ -5,7 +5,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 globalThis.XLSX = require('xlsx');
-for (const f of ['format', 'parse', 'engine', 'autodash']) require(path.join('..', 'src', 'core', f + '.js'));
+for (const f of ['format', 'parse', 'engine', 'autodash', 'forecast', 'insights', 'ask']) require(path.join('..', 'src', 'core', f + '.js'));
 const XD = globalThis.XD;
 const XLSX = globalThis.XLSX;
 const root = path.resolve(__dirname, '..');

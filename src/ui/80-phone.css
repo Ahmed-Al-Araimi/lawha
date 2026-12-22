@@ -1,0 +1,144 @@
+/* Phone. One column, figures two by two, a bar at the thumb, and everything that opens comes up from the bottom edge. */
+.phonebar, .filter-veil { display: none; }
+
+@media (max-width: 760px), (max-width: 960px) and (max-height: 480px) and (pointer: coarse) {
+  :root { --gap: 12px; --pad: 14px; --control-h: 40px; --radius-card: 16px; }
+  .shell { grid-template-rows: calc(52px + env(safe-area-inset-top)) minmax(0, 1fr); }
+  .shell--work { grid-template-rows: calc(52px + env(safe-area-inset-top)) minmax(0, 1fr) auto; }
+  .topbar { block-size: calc(52px + env(safe-area-inset-top)); padding-block-start: env(safe-area-inset-top); padding-inline: 14px 8px; gap: 6px; }
+  .sheet { margin: 0; border-radius: 20px 20px 0 0; }
+  .is-embedded .sheet, .shell--work .sheet { border-end-start-radius: 0; border-end-end-radius: 0; }
+  /* the bar at the bottom holds the rest */
+  .shell--work .topbar .top-actions > * { display: none; }
+  .shell--work .topbar .top-actions > .status-pill { display: inline-flex; }
+  .shell--work.is-editing .topbar .top-actions > .btn--edit { display: inline-flex; }
+  .shell--work .topbar .doc { border: 0; padding-inline-start: 4px; }
+  .doc-title { font-size: 17px; inline-size: 100% !important; }
+
+  /* ---------- bottom bar ---------- */
+  .phonebar { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--chrome); }
+  .phonebar-btn { display: grid; justify-items: center; gap: 3px; min-inline-size: 0; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 11.5px; line-height: 15px; font-weight: 500; -webkit-tap-highlight-color: transparent; }
+  .phonebar-btn > span:last-child { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .phonebar-ico { position: relative; display: grid; place-items: center; inline-size: 44px; block-size: 28px; }
+  .phonebar-ico .ico { inline-size: 22px; block-size: 22px; }
+  .phonebar-btn:active { background: var(--raised); color: var(--text); }
+  .phonebar-btn.is-ask { color: var(--text); }
+  .phonebar-btn.is-ask .phonebar-ico { inline-size: 54px; block-size: 54px; margin-block-start: -28px; border-radius: 50%; background: #ff9a4d; color: #2b1200; box-shadow: 0 0 0 5px var(--chrome); }
+  .phonebar-badge { position: absolute; inset-block-start: -3px; inset-inline-end: 3px; min-inline-size: 18px; block-size: 18px; padding-inline: 4px; border-radius: 9px; background: #ff9a4d; color: #2b1200; font: 700 11px/18px var(--font); text-align: center; }
+  .phonebar-btn[aria-expanded="true"] { color: var(--accent); }
+
+  /* ---------- page head ---------- */
+  .stage { scrollbar-gutter: auto; overscroll-behavior-y: contain; }
+  .stage-head { padding-inline: 0; }
+  .tabsrow { min-block-size: 0; padding: 8px 12px; }
+  .tabsrow.is-single, .tabs-tools { display: none; }
+  .tab { block-size: 40px; }
+  .stage-canvas { padding: 14px 14px 28px; }
+  .tabs-actions .btn-label { display: none; }
+
+  /* ---------- filters: a sheet ---------- */
+  .slicerbar { display: none; }
+  .show-filters .slicerbar { position: fixed; z-index: 92; inset-inline: 0; inset-block-end: 0; display: grid; gap: 18px; block-size: auto; max-block-size: 78vh; overflow: auto; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--surface); box-shadow: var(--shadow-float); animation: sheet-up 260ms var(--ease); }
+  .show-filters .stage-head { position: static; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .show-filters .stage { z-index: 91; overflow: visible; }
+  .show-filters .sheet { overflow: visible; z-index: 91; }
+  .show-filters .filter-veil:not([hidden]) { display: block; position: fixed; z-index: 90; inset: 0; background: var(--veil); animation: fade-in var(--fast) linear; }
+  .show-filters .phonebar { position: relative; z-index: 80; }
+  .slicerbar .slicers { flex-direction: column; align-items: stretch; gap: 16px; block-size: auto; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; padding: 0; }
+  .slicer, .slicer--inline { display: grid; gap: 8px; }
+  .slicer-btn { inline-size: 100%; max-inline-size: none; block-size: 46px; }
+  .slicer-btn .slicer-value { flex: 1; text-align: end; }
+  .slicer--inline .slicer-name { font-weight: 500; }
+  .seg { flex-wrap: wrap; gap: 6px; padding: 0; background: none; overflow: visible; }
+  .seg-btn { block-size: 40px; padding-inline: 14px; border-radius: 12px; background: var(--active); color: var(--text); }
+  .explain-by { display: grid; justify-items: start; }
+  .chip { max-inline-size: 100%; block-size: 36px; }
+  .chip-x { inline-size: 32px; block-size: 32px; }
+  .slicer-side { justify-content: space-between; margin: 0; }
+  .slicer-done { display: inline-flex; block-size: 48px; border-radius: 12px; font-size: 16px; }
+  @keyframes sheet-up { from { transform: translateY(40%); opacity: 0; } }
+
+  /* ---------- cards ---------- */
+  .grid { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); block-size: auto; }
+  .card { position: relative; inset: auto; inline-size: auto; min-inline-size: 0; grid-column: 1 / -1; order: calc(var(--y) * 12 + var(--x)); block-size: calc(clamp(4, var(--h), 6) * 78px); }
+  .card--kpi { grid-column: auto; block-size: 146px; }
+  .card--kpi.card--hero { grid-column: 1 / -1; block-size: 168px; }
+  .card--table { block-size: 420px; }
+  .is-editing .card-resize, .is-editing .card-grip, .grid-ghost { display: none; }
+  .is-editing .card-head { cursor: default; touch-action: auto; }
+  .card-actions .btn { inline-size: 38px; block-size: 38px; }
+  .card--kpi .card-actions .btn:first-child { display: none; }
+  .card-filter { max-inline-size: 40%; }
+  .card--kpi .card-filter { inset-inline-end: 40px; }
+  .card.is-focus { position: fixed; inset: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); inline-size: auto; block-size: auto; z-index: 94; }
+  .has-focus { overflow: visible; z-index: 93; }
+  .sheet:has(.has-focus) { overflow: visible; z-index: 93; }
+
+  /* ---------- what stands out ---------- */
+  .notes-strip { margin-block-end: 16px; }
+  .notes-row { grid-auto-columns: 84%; margin-inline: -14px; padding-inline: 14px; scroll-padding-inline: 14px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+
+  /* ---------- everything that opens ---------- */
+  .pop--sheet { inset-inline: 0 !important; inset-block: auto 0 !important; inline-size: auto !important; max-inline-size: none; max-block-size: 82vh; padding: 14px 10px calc(14px + env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; box-shadow: 0 0 0 100vmax var(--veil), var(--shadow-float); animation: sheet-up 240ms var(--ease); }
+  .pop--sheet::before, .dialog::before, .show-filters .slicerbar::before { content: ""; display: block; inline-size: 40px; block-size: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--control); opacity: 0.6; }
+  .pop--sheet .menu-item { min-block-size: 50px; padding-inline: 14px; border-radius: 12px; font-size: 16px; gap: 14px; }
+  .pop--sheet .menu-item .ico { inline-size: 20px; }
+  .pop--sheet .menu-text small { font-size: 13px; line-height: 18px; }
+  .pop--sheet .opt { min-block-size: 46px; font-size: 16px; }
+  .pop--sheet .optlist { max-block-size: 46vh; }
+  .pop--types .typegrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .backdrop { place-items: end stretch; padding: 0; }
+  .dialog, .dialog--wide, .dialog--about, .dialog--chart { inline-size: 100%; max-block-size: 90vh; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; animation: sheet-up 260ms var(--ease); }
+  .dialog-foot .btn { flex: 1 1 auto; block-size: 46px; }
+  .sheet-chart { block-size: min(46vh, 380px); }
+  #xd-toasts { inset-inline: 12px; inline-size: auto; inset-block-end: calc(84px + env(safe-area-inset-bottom)); }
+  .panel { position: fixed; z-index: 93; inset: calc(52px + env(safe-area-inset-top)) 0 0; inline-size: auto; max-inline-size: none; border: 0; border-radius: 22px 22px 0 0; animation: sheet-up 260ms var(--ease); padding-block-end: env(safe-area-inset-bottom); }
+  /* editing: the page stays in sight above the settings */
+  .is-editing .panel { inset-block-start: 46vh; }
+  .shell--work.has-panel .sheet { overflow: visible; z-index: 93; }
+  .input { font-size: 16px; } /* smaller text makes iOS zoom the page */
+
+  .ask-back { place-items: stretch; }
+  .ask-panel { inline-size: 100%; max-block-size: none; block-size: 100%; border: 0; border-radius: 0; padding-block-start: env(safe-area-inset-top); }
+  .ask-form { padding-inline: 16px 8px !important; }
+  .ask-input { font-size: 18px; }
+  .ask-list { grid-template-columns: minmax(0, 1fr); }
+  .ask-body { padding: 16px; }
+  .ask-answer { font-size: 18px; line-height: 28px; }
+  .ask-actions .btn { flex: 1 1 auto; block-size: 46px; }
+  .ask-foot { padding-block-end: calc(10px + env(safe-area-inset-bottom)); }
+
+  /* ---------- presentation ---------- */
+  .slide { padding: calc(20px + env(safe-area-inset-top)) 16px 12px; }
+  .slide-chart { padding: 10px; }
+  .present-kpis, .present-kpis[data-n="4"], .present-kpis[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .present-kpi { block-size: 128px; }
+  .present-kpi.card--hero { grid-column: 1 / -1; }
+  .present-brand { display: none; }
+  .present-bar { justify-content: center; padding-block-end: calc(14px + env(safe-area-inset-bottom)); }
+
+  /* ---------- landing ---------- */
+  .shell--landing .topbar { padding-inline-end: 12px; }
+  .shell--landing .sheet { border-radius: 0; }
+  .land-lead { font-size: 16px; line-height: 26px; margin-block-start: 10px; }
+  .dropzone { inline-size: 100%; margin-block-start: 22px; }
+  .dropzone .btn--lg { inline-size: 100%; block-size: 54px; }
+  .dropzone-title { display: none; }
+  .btn--install { inline-size: 100%; block-size: 50px; }
+  .land-side { padding-block: 28px; }
+  .picklist--tiles { gap: 12px; }
+  .land-foot { padding-block-end: calc(24px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 420px) {
+  .picklist--tiles .pick-meta .pill { display: none; }
+}
+/* A phone on its side: the figures share one row and the bar gives its height back. */
+@media (max-width: 960px) and (max-height: 480px) and (pointer: coarse) {
+  .shell--work .phonebar { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
+  .phonebar-btn.is-ask .phonebar-ico { margin-block-start: -18px; }
+  .card { grid-column: auto; block-size: 280px; }
+  .card--table { grid-column: 1 / -1; }
+  .phonebar-btn > span:last-child { display: none; }
+  .slide-text { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .slide, .pop--sheet, .panel { animation: none !important; } }

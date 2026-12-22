@@ -96,6 +96,11 @@
     return true;
   }
   D.download = function (blob, fileName) {
+    // On a phone the file goes to the share menu (WhatsApp, mail, Files); a plain download is the fallback.
+    if (app.mobile && app.mobile.touch() && !hookDownloads()) return app.mobile.shareFile(blob, fileName).then(function (used) { return used ? { state: 'shared' } : saveFile(blob, fileName); });
+    return saveFile(blob, fileName);
+  };
+  function saveFile(blob, fileName) {
     var url = URL.createObjectURL(blob);
     var a = D.h('a', { href: url, download: fileName, style: { display: 'none' } });
     var hooked = hookDownloads();
@@ -108,7 +113,7 @@
     if (hooked) outcome.then(function () { URL.revokeObjectURL(url); });
     else setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     return outcome;
-  };
+  }
   // One hidden file input for the whole app. -> Promise<File | null> (null when the dialog is cancelled).
   // Safari before 16.4 has no "cancel" event: there the dialog closing hands focus back to the window,
   // and a pick that produced no file by then is treated as cancelled, so nothing is left pending.
@@ -185,6 +190,22 @@
     arrowStart: '<path d="M13 8H3M7 4 3 8l4 4"/>',
     resize: '<path d="M13 6.500 6.500 13M13 10.500 10.500 13"/>',
     json: '<path d="M5.500 2.500c-1.200 0-1.700.6-1.700 1.700v2c0 .9-.5 1.500-1.300 1.800.8.3 1.300.9 1.300 1.800v2c0 1.100.5 1.700 1.700 1.700M10.500 2.500c1.200 0 1.700.6 1.700 1.700v2c0 .9.5 1.500 1.300 1.800-.8.3-1.300.9-1.300 1.800v2c0 1.100-.5 1.700-1.700 1.700"/>',
+    bulb: '<path d="M5.800 11.200C4.300 10.300 3.500 8.900 3.500 7.300a4.500 4.500 0 0 1 9 0c0 1.600-.8 3-2.300 3.900v1.100c0 .4-.3.700-.7.700h-3c-.4 0-.7-.3-.7-.7v-1.100Z"/><path d="M6.600 14.700h2.800"/>',
+    rise: '<path d="M2.500 11.500 6.300 7.700l2.500 2.300 4.700-5"/><path d="M10 4.800h3.600v3.600"/>',
+    fall: '<path d="M2.500 4.800 6.300 8.600l2.500-2.300 4.700 5"/><path d="M10 11.500h3.600V7.900"/>',
+    crown: '<path d="M2.500 5.300 5 8l3-4.500L11 8l2.500-2.700-1 6.700h-9l-1-6.700Z"/>',
+    swap: '<path d="M3 5.500h9M9.700 3l2.500 2.500L9.700 8M13 10.500H4M6.300 8l-2.500 2.500L6.300 13"/>',
+    sliders: '<path d="M2.500 4.800h5M11 4.800h2.500M2.500 11.200H5M8.500 11.200h5"/><circle cx="9.200" cy="4.800" r="1.700"/><circle cx="6.800" cy="11.200" r="1.700"/>',
+    share: '<path d="M8 9.500v-7M5.300 4.900 8 2.300l2.700 2.600"/><path d="M5 7H4c-.7 0-1.200.5-1.200 1.200v4.300c0 .7.5 1.200 1.200 1.200h8c.7 0 1.200-.5 1.200-1.200V8.200C13.200 7.500 12.700 7 12 7h-1"/>',
+    screen: '<rect x="2" y="2.800" width="12" height="8.200" rx="1.300"/><path d="M6.700 5.200v3.400L9.600 6.900 6.700 5.200ZM8 11v2.500M5.500 13.500h5"/>',
+    phone: '<rect x="4.200" y="1.800" width="7.600" height="12.400" rx="1.600"/><path d="M7.200 12h1.600"/>',
+    menu: '<path d="M2.500 4.500h11M2.500 8h11M2.500 11.500h7"/>',
+    play: '<path d="M5 3.200v9.600L12.500 8 5 3.200Z"/>',
+    pause: '<path d="M5.500 3.500v9M10.500 3.500v9"/>',
+    next: '<path d="m6 3.500 4.500 4.500L6 12.500"/>',
+    prev: '<path d="M10 3.500 5.500 8l4.500 4.500"/>',
+    clockAhead: '<path d="M13.900 8A5.900 5.900 0 1 1 8 2.100"/><path d="M8 4.800V8l2.200 1.400M11 2.300l2.400 1.700-1.700 2.300"/>',
+    globe: '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.800 1.700 2.700 3.700 2.700 6S9.800 12.300 8 14c-1.800-1.700-2.700-3.700-2.700-6S6.200 3.700 8 2Z"/>',
     rows: '<path d="M2.500 4h11M2.500 8h11M2.500 12h11"/>'
   };
   D.icon = function (name, size) {
@@ -236,6 +257,7 @@
   };
 
   /* ---------- floating layer ---------- */
+  D.layer = layer;
   function layer() {
     var l = doc.getElementById('xd-layer');
     if (!l) { l = D.h('div', { id: 'xd-layer' }); doc.body.appendChild(l); }
@@ -243,7 +265,12 @@
   }
   var openPop = null;
 
+  // On a phone a menu or a filter opens as a sheet at the bottom edge, where the thumb is.
+  D.phone = function () { try { return window.matchMedia('(max-width: 760px), (max-width: 960px) and (max-height: 480px) and (pointer: coarse)').matches; } catch (_) { return false; } };
   D.place = function (pop, anchor, opts) {
+    var sheet = D.phone();
+    pop.classList.toggle('pop--sheet', sheet);
+    if (sheet) { pop.style.left = pop.style.top = pop.style.maxHeight = ''; return; }
     var r = anchor.getBoundingClientRect();
     var pw = pop.offsetWidth, ph = pop.offsetHeight;
     var rtl = D.isRTL();
@@ -276,13 +303,15 @@
         if (openPop === api) openPop = null;
         doc.removeEventListener('pointerdown', onDown, true);
         doc.removeEventListener('keydown', onKey, true);
-        window.removeEventListener('resize', api.close);
+        window.removeEventListener('resize', onResize);
         pop.remove();
         if (anchor && anchor.setAttribute) anchor.setAttribute('aria-expanded', 'false');
         if (keepFocus !== false && anchor && doc.body.contains(anchor) && anchor.focus) { try { anchor.focus({ preventScroll: true }); } catch (_) { /* detached */ } }
         if (opts.onClose) opts.onClose();
       }
     };
+    // The keyboard of a phone resizes the window; that must not close the sheet being typed into.
+    function onResize() { if (D.phone() && pop.classList.contains('pop--sheet')) return; api.close(); }
     function onDown(e) {
       if (pop.contains(e.target) || (anchor && anchor.contains && anchor.contains(e.target))) return;
       api.close(false);
@@ -294,11 +323,12 @@
       if (closed) return;
       doc.addEventListener('pointerdown', onDown, true);
       doc.addEventListener('keydown', onKey, true);
-      window.addEventListener('resize', api.close);
+      window.addEventListener('resize', onResize);
     }, 0);
     if (anchor && anchor.setAttribute) anchor.setAttribute('aria-expanded', 'true');
     openPop = api;
     var first = pop.querySelector('[autofocus], input, select, button, [tabindex="0"]');
+    if (pop.classList.contains('pop--sheet')) first = null; // no keyboard sliding up over the choices
     try { (first || pop).focus({ preventScroll: true }); } catch (_) { /* not focusable */ }
     return api;
   };

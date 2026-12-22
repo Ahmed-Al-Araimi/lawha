@@ -17,6 +17,7 @@ const tmp = path.join(root, 'tests', 'tmp');
 const profile = path.join(tmp, 'edge-profile-e2e');
 const downloads = path.join(tmp, 'e2e-downloads');
 const EDGE = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const PKG_VERSION = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const VIEW = { width: 1440, height: 900, deviceScaleFactor: 1 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -69,7 +70,7 @@ const SAMPLES = [
 /* ---------- browser ---------- */
 const browser = await puppeteer.launch({
   executablePath: EDGE, headless: true, userDataDir: profile, protocolTimeout: 240000,
-  args: ['--allow-file-access-from-files', '--force-color-profile=srgb', '--lang=en-US', '--hide-scrollbars']
+  args: [...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--allow-file-access-from-files', '--force-color-profile=srgb', '--lang=en-US', '--hide-scrollbars']
 });
 const problems = []; // console errors and page errors, tagged with the scope they happened in
 async function newPage() {
@@ -271,7 +272,7 @@ async function checkBranding(page, lang) {
   ok(b.creditVisible && b.credit === want.by + ' · ' + want.author && b.credit.includes(AUTHOR[lang]), `credit "${want.by} · ${want.author}" is visible on the landing`, b.credit);
   ok(b.badgeVisible && b.badge.includes(want.offline), 'the offline promise is shown on the landing', b.badge);
   ok(b.pill === want.pill && b.pillTip.length > 20, `"${want.pill}" status pill with an explanation in the top bar`, { pill: b.pill, tip: b.pillTip });
-  ok(b.mark && b.icon && b.author === 'Ahmed Al Araimi' && b.version === '1.0.0', 'logo, tab icon, author meta and version 1.0.0', b);
+  ok(b.mark && b.icon && b.author === 'Ahmed Al Araimi' && b.version === PKG_VERSION, 'logo, tab icon, author meta and version ' + PKG_VERSION, b);
   if (lang === 'en') ok(b.title === 'Lawha — AI Vision', 'window title is "Lawha — AI Vision"', b.title);
   // About: reached from the keyboard, shows the author, closes with Esc and gives focus back.
   await page.focus('.topbar .btn--about');
@@ -283,7 +284,7 @@ async function checkBranding(page, lang) {
     return d ? { text: d.textContent, buttons: d.querySelectorAll('button').length, modal: d.getAttribute('aria-modal'), focusIn: d.contains(document.activeElement) } : null;
   });
   ok(!!a && a.modal === 'true' && a.focusIn, 'About opens from the top bar with the keyboard', a && { modal: a.modal, focusIn: a.focusIn });
-  ok(!!a && a.text.includes(AUTHOR[lang]) && a.text.includes(await T(page, 'brand.authorRole')) && a.text.includes('AI Vision') && a.text.includes('1.0.0'), 'About shows the author, company and version', a && a.text.slice(0, 300));
+  ok(!!a && a.text.includes(AUTHOR[lang]) && a.text.includes(await T(page, 'brand.authorRole')) && a.text.includes('AI Vision') && a.text.includes(PKG_VERSION), 'About shows the author, company and version', a && a.text.slice(0, 300));
   ok(!!a && a.text.includes(await T(page, 'brand.offlineTitle')) && a.text.includes(AUTHOR[lang === 'en' ? 'ar' : 'en']), 'About states offline use and credits the author in both languages', a && a.text.slice(0, 300));
   ok(!!a && a.buttons === 1, 'in a browser About offers no desktop-only buttons', a && a.buttons);
   await page.screenshot({ path: path.join(screens, `about-${lang}.png`) }); shots.push(path.join(screens, `about-${lang}.png`));

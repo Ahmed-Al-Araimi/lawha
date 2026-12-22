@@ -43,6 +43,10 @@
     root.dir = XD.i18n.dir;
     root.setAttribute('data-theme', st.theme);
     tokenCache = null;
+    // the strip around a phone's clock takes the colour of the top bar
+    var bar = document.querySelector('meta[name="theme-color"]');
+    if (!bar) { bar = D.h('meta', { name: 'theme-color' }); document.head.appendChild(bar); }
+    bar.content = getComputedStyle(root).getPropertyValue('--chrome').trim() || '#0a2f39';
     var title = st.dash && st.screen === 'workspace' ? (st.dash.title || app.t('app.untitled')) + ' · ' + app.t('app.windowTitle') : app.t('app.windowTitle');
     document.title = title;
   };
@@ -166,6 +170,7 @@
     if (v.dimension) out.push(v.dimension);
     if (v.series) out.push(v.series);
     (v.measures || []).forEach(function (m) { if (m && m.field && m.field !== '*') out.push(m.field); });
+    (v.filters || []).forEach(function (f) { if (f && f.field != null) out.push(f.field); });
     return out;
   };
   // Field names a visual refers to that are not in the current table.
@@ -425,15 +430,28 @@
     return i === undefined ? -1 : i;
   };
 
+  // A highlighted number card is painted in the deep brand colour, with its own inks.
+  var HERO = { spark: '#7fe3ec' };
+  app.heroTokens = function () {
+    var tk = app.tokens();
+    var bg = getComputedStyle(document.documentElement).getPropertyValue('--hero').trim() || '#0b5c6a';
+    return Object.assign({}, tk, { bg: bg, surface: bg, surface2: bg, text: '#ffffff', muted: '#c5e4e8', grid: '#2b7683', border: bg, accent: HERO.spark, positive: '#9af0c0', negative: '#ffc2b8' });
+  };
+  // The same drawing context for a chart shown outside the grid (an answer, a slide): nothing in it filters the page.
+  app.ctxPlain = function (v, more) {
+    return Object.assign(app.ctxFor(Object.assign({ id: '\u0001plain' }, v)), { onSelect: null, selected: null, kpi: null, autoplay: true }, more || {});
+  };
+
   app.ctxFor = function (v) {
     var card = app.workspace.cards[v.id];
     return {
       lang: st.lang, dir: XD.i18n.dir, theme: st.theme, digits: st.digits,
-      palette: app.palette(), tokens: app.tokens(),
+      palette: app.palette(), tokens: v.highlight && v.type === 'kpi' ? app.heroTokens() : app.tokens(),
       selected: st.selections[v.id] || null,
       // While editing, a click on a chart selects the card; it must not also filter the whole dashboard.
       onSelect: st.edit ? null : function (keys) { app.crossFilter(v.id, keys); },
       colorSlot: app.colorSlot,
+      hero: v.highlight && v.type === 'kpi' ? { spark: HERO.spark } : null,
       title: F.title(v),
       print: !!app.workspace.printing,
       kpi: card && card.kpiCap ? { fontSize: card.kpiCap } : null,
@@ -525,6 +543,12 @@
   function onKey(e) {
     if (st.screen !== 'workspace') return;
     var mod = e.ctrlKey || e.metaKey;
+    if ((e.key === '/' && !mod && !e.altKey && !typing(e)) || (mod && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K'))) {
+      if (document.querySelector('.present, #xd-layer .backdrop')) return;
+      e.preventDefault();
+      app.ask.open();
+      return;
+    }
     if (mod && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) {
       if (typing(e)) return;
       e.preventDefault();
@@ -611,6 +635,7 @@
     st.theme = settings.theme === 'dark' || settings.theme === 'light' ? settings.theme : (prefersDark ? 'dark' : 'light');
     app.brand.init();
     bindGlobal();
+    app.mobile.init();
     var fonts = preloadFonts();
 
     var embedded = null;
@@ -622,6 +647,7 @@
       return;
     }
     app.render();
+    if (app.mobile.expectingFile()) return; // a file was shared to the app: it opens instead of the last session
     if (settings.lastSession) fonts.then(function () { app.data.restoreSession(settings.lastSession, true); });
   };
 

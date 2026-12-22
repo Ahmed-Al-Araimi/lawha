@@ -1,7 +1,7 @@
 // XD.viz colour utilities and the product palettes.
 // Every palette below was ordered and stepped with the dataviz six-check validator
 // (lightness band, chroma floor, adjacent-pair CVD separation, normal-vision floor,
-// contrast) against the light surface #ffffff and the dark surface #171a21.
+// contrast) against the light surface #ffffff and the dark surface #171a21 (muscat: #10232a).
 (function (XD) {
   'use strict';
   var viz = (XD.viz = XD.viz || {});
@@ -150,6 +150,11 @@
   // Slot order is the colour-blind-safety mechanism: assign in order, never shuffle.
   // Every light colour keeps at least 3:1 against the white card (WCAG 1.4.11), the ambers included.
   var palettes = {
+    // Muscat: lagoon teal, dhow orange. The palette of every new dashboard since 2.0.
+    muscat: {
+      light: ['#008c9e', '#dd6b20', '#4c5fd5', '#b38200', '#b04a9c', '#3f9447', '#2f86d6', '#d2435f'],
+      dark: ['#1fa3b3', '#e0732b', '#6a7cec', '#bd8a0a', '#c062ad', '#50a558', '#3f93e0', '#e2566f']
+    },
     // Lawha blue-led default
     default: {
       light: ['#2f6fde', '#e8672c', '#12a594', '#b98500', '#d6619b', '#3d9a35', '#7b5cd6', '#d9434e'],

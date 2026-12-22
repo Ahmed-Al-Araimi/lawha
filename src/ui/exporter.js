@@ -323,8 +323,10 @@
     }
   }
   function drawCard(p, c) {
-    var ctx = p.ctx, tk = p.tk, v = c.visual;
-    roundRect(ctx, c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1, 8);
+    var v = c.visual, hero = v.type === 'kpi' && v.highlight;
+    if (hero) p = painter(p.ctx, app().heroTokens(), p.rtl);
+    var ctx = p.ctx, tk = p.tk;
+    roundRect(ctx, c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1, 14);
     ctx.fillStyle = tk.surface; ctx.fill();
     ctx.strokeStyle = tk.border; ctx.lineWidth = 1; ctx.stroke();
     var isKpi = v.type === 'kpi';
@@ -349,7 +351,7 @@
       });
     }
     ctx.save();
-    roundRect(ctx, c.x, c.y, c.w, c.h, 8);
+    roundRect(ctx, c.x, c.y, c.w, c.h, 14);
     ctx.clip();
     if (isKpi || v.type === 'gauge') drawKPI(p, c);
     else drawTable(p, c);
@@ -467,6 +469,7 @@
   E.reportSaved = function (r, name, browserText) {
     var state = r && r.state;
     if (state === 'cancelled') return false;
+    if (state === 'shared') return true;
     if (state === 'interrupted') { D().toast({ kind: 'error', text: t('export.failed') }); return false; }
     if (state === 'completed') {
       var file = String(r.file || '');

@@ -1,4 +1,8 @@
 {
+  "2.0.0": {
+    "en": "A new Lawha.\n\n- Ask your data in plain Arabic or English: \"top 5 products\", \"why did sales drop\", \"forecast sales\".\n- What stands out: Lawha finds the changes, leaders and unusual periods by itself and shows the chart behind each one.\n- Forecasts with a likely range, tested on your own past periods.\n- Presentation mode, and 7 new visuals: bar race, heatmap, flow, sunburst, radar, funnel, waterfall.\n- A new design, light and dark, and a phone app you can install and use without internet.\n\nYour saved dashboards open as before. Your data still never leaves your device.",
+    "ar": "«لوحة» بشكل جديد.\n\n- اسأل بياناتك بالعربية أو الإنجليزية: «أعلى 5 منتجات»، «لماذا انخفضت المبيعات»، «توقع المبيعات».\n- أبرز ما في البيانات: تكتشف «لوحة» التغيّرات والأوائل والفترات غير المعتادة وتعرض الرسم وراء كل منها.\n- توقعات بنطاق مرجّح، مُختبرة على فتراتك السابقة.\n- وضع العرض التقديمي، وسبعة رسوم جديدة: سباق الأشرطة والخريطة الحرارية والتدفق والشمسي والراداري والقمع والشلال.\n- تصميم جديد فاتح وداكن، وتطبيق للهاتف يمكن تثبيته واستخدامه دون إنترنت.\n\nتفتح لوحاتك المحفوظة كما كانت، وبياناتك لا تغادر جهازك أبداً."
+  },
   "1.0.0": {
     "en": "First desktop release: one portable exe for Windows 10/11. Choose Offline (nothing connects to the internet) or Online (latest web version and automatic updates) when Lawha starts.",
     "ar": "أول إصدار لسطح المكتب: ملف exe محمول واحد لنظامي Windows 10 و 11. اختر عند التشغيل وضع «دون اتصال» (لا يتصل أي شيء بالإنترنت) أو «متصل» (أحدث نسخة من الويب وتحديثات تلقائية)."

@@ -97,6 +97,7 @@ if (!testBuild) {
   fs.writeFileSync(path.join(docs, 'pages.json'), JSON.stringify(pagesDoc, null, 2) + '\n');
   fs.writeFileSync(path.join(docs, '.nojekyll'), ''); // serve the files as they are, no Jekyll pass
   console.log(`docs/index.html synced with dist/Lawha.html; docs/pages.json signed (version ${pageVersion})`);
+  run(process.execPath, ['scripts/build-app.mjs']); // docs/app/: the installable phone app, from the same page
   // The README's download links and file names name the exact files of this release.
   if (version === pkg.version) {
     const readme = path.join(root, 'README.md');

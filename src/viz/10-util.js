@@ -53,6 +53,16 @@
       'viz.blank': '(Blank)',
       'viz.share': 'Share',
       'viz.more': '+{n} more',
+      'viz.forecast': 'Expected',
+      'viz.likely': 'Likely range',
+      'viz.play': 'Play',
+      'viz.pause': 'Pause',
+      'viz.timeline': 'Period',
+      'viz.ofFirst': 'Of the first stage',
+      'viz.weeks': 'The latest {n} of {total} weeks',
+      'viz.radarFew': 'A radar needs at least three groups',
+      'viz.needSplit': 'Choose a second column under "Split by"',
+      'viz.needRace': 'A race needs a date to group by and a column to split by',
       'viz.error': 'This visual could not be drawn',
       'viz.target': 'Target',
       'viz.ofTarget': 'of target',
@@ -71,6 +81,16 @@
       'viz.blank': '(فارغ)',
       'viz.share': 'النسبة',
       'viz.more': '+{n} أخرى',
+      'viz.forecast': 'المتوقع',
+      'viz.likely': 'النطاق المرجّح',
+      'viz.play': 'تشغيل',
+      'viz.pause': 'إيقاف مؤقت',
+      'viz.timeline': 'الفترة',
+      'viz.ofFirst': 'من المرحلة الأولى',
+      'viz.weeks': 'أحدث {n} من {total} أسبوعاً',
+      'viz.radarFew': 'يحتاج المخطط الراداري إلى ثلاث مجموعات على الأقل',
+      'viz.needSplit': 'اختر عموداً ثانياً في \u00ABالتقسيم حسب\u00BB',
+      'viz.needRace': 'يحتاج السباق إلى تاريخ للتجميع وعمود للتقسيم',
       'viz.error': 'تعذّر رسم هذا العنصر',
       'viz.target': 'الهدف',
       'viz.ofTarget': 'من الهدف',
@@ -127,6 +147,11 @@
     try {
       return !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
     } catch (e) { return false; }
+  };
+
+  // A finger rather than a mouse: bigger handles, and dragging a chart must leave the page free to scroll.
+  u.coarse = function () {
+    try { return !!(globalThis.matchMedia && globalThis.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; }
   };
 
   // Text measurement on a shared canvas.
@@ -552,7 +577,7 @@
       transitionDuration: u.reducedMotion(ctx) ? 0 : 0.12,
       textStyle: { color: T.text, fontFamily: T.fontFamily, fontSize: 12 },
       extraCssText:
-        'border-radius:10px;z-index:99999;pointer-events:none;box-shadow:0 8px 28px ' +
+        'border-radius:12px;z-index:99999;pointer-events:none;box-shadow:0 8px 28px ' +
         (T.theme === 'dark' ? 'rgba(0,0,0,.5)' : 'rgba(16,24,40,.14)') + ';direction:' +
         (ctx.dir === 'rtl' ? 'rtl' : 'ltr') + ';text-align:' + (ctx.dir === 'rtl' ? 'right' : 'left') + ';'
     };
@@ -570,12 +595,12 @@
     '.xdv-empty svg{width:34px;height:34px;opacity:.5;flex:none}',
     '.xdv-empty span{max-width:26ch}',
     // KPI
-    '.xdv-kpi{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:10px 16px 12px;gap:3px;min-width:0}',
+    '.xdv-kpi{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:12px 18px 12px;gap:4px;min-width:0}',
     '.xdv-kpi.has-spark{justify-content:flex-start;padding-bottom:0}',
     '.xdv-kpi-label{color:var(--xdv-muted);font-size:12.5px;font-weight:500;line-height:1.3;overflow:hidden;flex:none;white-space:normal;overflow-wrap:anywhere;',
     'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}',
     '.xdv-kpi-value.is-blank{color:var(--xdv-muted)}',
-    '.xdv-kpi-value{font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;flex:none;font-size:var(--xdv-kpi-fs,30px);',
+    '.xdv-kpi-value{font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap;flex:none;font-size:var(--xdv-kpi-fs,30px);',
     'unicode-bidi:plaintext;text-align:start;overflow:hidden;text-overflow:ellipsis}',
     // plaintext isolates the figure, which also makes "start" follow the figure's own direction: a bare number
     // in an Arabic card would sit on the far left, away from its label. Pin it to the interface side.
@@ -592,9 +617,17 @@
     '.xdv-kpi-extra div{display:flex;flex-direction:column;min-width:0}',
     '.xdv-kpi-extra span{color:var(--xdv-muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.xdv-kpi-extra b{font-weight:600;font-size:13px;white-space:nowrap}',
-    '.xdv-spark{position:relative;flex:1 1 0;min-height:0;max-height:64px;margin:6px -16px 0;align-self:stretch}',
-    '.xdv-spark svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}',
-    '.xdv-spark i{position:absolute;width:7px;height:7px;border-radius:50%;margin:-3.5px;box-shadow:0 0 0 2px var(--xdv-surface)}',
+    '.xdv-spark{position:relative;flex:1 1 0;min-height:0;max-height:72px;margin:6px -18px 0;align-self:stretch}',
+    '.xdv-spark svg{position:absolute;inset:0 7px;width:calc(100% - 14px);height:100%;display:block;overflow:visible}',
+    '.xdv-spark.draw svg{animation:xdv-draw .9s cubic-bezier(.3,0,.1,1) both}','[dir=rtl] .xdv-spark.draw svg{animation-name:xdv-draw-rtl}','.xdv-spark.draw i{animation:xdv-fade .25s .8s linear both}',
+    '@keyframes xdv-draw{from{clip-path:inset(-8px 100% -8px 0)}to{clip-path:inset(-8px 0 -8px 0)}}','@keyframes xdv-draw-rtl{from{clip-path:inset(-8px 0 -8px 100%)}to{clip-path:inset(-8px 0 -8px 0)}}','@keyframes xdv-fade{from{opacity:0}}',
+    // race controls
+    '.xdv-race{position:absolute;inset-inline:0;bottom:0;height:34px;display:flex;align-items:center;gap:10px;padding-inline:2px 6px}',
+    '.xdv-race button{all:unset;box-sizing:border-box;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--xdv-text);color:var(--xdv-surface)}',
+    '.xdv-race button:focus-visible{outline:2px solid var(--xdv-accent);outline-offset:2px}','.xdv-race button svg{width:12px;height:12px}',
+    '.xdv-race input{flex:1;min-width:0;accent-color:var(--xdv-accent);height:24px;margin:0}','.xdv-race output{flex:none;min-width:74px;text-align:end;font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}',
+    '.xdv-root.has-race .xdv-chart{bottom:38px}','.xdv-root.print .xdv-race{display:none}',
+    '.xdv-spark i{position:absolute;width:8px;height:8px;border-radius:50%;margin:-4px;box-shadow:0 0 0 2px var(--xdv-surface)}',
     // table
     '.xdv-tablewrap{position:absolute;inset:0;display:flex;flex-direction:column}',
     '.xdv-scroll{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--xdv-border) transparent;outline:none}',

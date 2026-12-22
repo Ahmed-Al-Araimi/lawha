@@ -306,8 +306,10 @@
     }
   };
 
-  Model.prototype._mask = function (ignoreKeys, ignoreField) {
+  // extra: filters that belong to one visual (visual.filters), applied on top of the dashboard's.
+  Model.prototype._mask = function (ignoreKeys, ignoreField, extra) {
     var keys = [], k, f;
+    extra = Array.isArray(extra) ? extra.filter(function (x) { return x && x.field != null && (x.kind === 'range' || (Array.isArray(x.values) && x.values.length)); }) : [];
     for (k in this._filters) {
       f = this._filters[k];
       if (ignoreKeys && ignoreKeys.indexOf(k) >= 0) continue;
@@ -315,12 +317,13 @@
       keys.push(k);
     }
     keys.sort();
-    var sig = keys.join('\u0001'), hit = this._maskCache[sig];
+    var sig = keys.join('\u0001') + (extra.length ? '\u0002' + JSON.stringify(extra) : ''), hit = this._maskCache[sig];
     if (hit) return hit;
     var n = this._n, mask = new Uint8Array(n), count = 0, i;
     mask.fill(1);
     for (i = 0; i < keys.length; i++) this._applyFilter(mask, this._filters[keys[i]]);
-    if (keys.length) { for (i = 0; i < n; i++) count += mask[i]; } else count = n;
+    for (i = 0; i < extra.length; i++) this._applyFilter(mask, cloneFilter(extra[i]));
+    if (keys.length || extra.length) { for (i = 0; i < n; i++) count += mask[i]; } else count = n;
     hit = this._maskCache[sig] = { mask: mask, count: count };
     return hit;
   };
@@ -516,7 +519,7 @@
     var needIdx = measures.some(function (mm) { return !mm.bad && (mm.agg === 'distinct' || mm.agg === 'median'); });
 
     // series slots (limit the legend to the biggest members, fold the rest into "Other")
-    var maxSeries = Math.max(1, opts.maxSeries || visual.maxSeries || (visual.type === 'matrix' ? 50 : 12));
+    var maxSeries = Math.max(1, opts.maxSeries || visual.maxSeries || ({ matrix: 50, race: 60, heatmap: 30, sankey: 20, sunburst: 20 }[visual.type] || 12));
     var smap = null, slots = null, SB = 1;
     if (hasSeries) {
       smap = new Int32Array(S + 1);
@@ -832,7 +835,7 @@
    */
   Model.prototype.query = function (visual, opts) {
     visual = visual || {}; opts = opts || {};
-    var m = this._mask(opts.ignoreKeys || null);
+    var m = this._mask(opts.ignoreKeys || null, null, visual.filters);
     if (visual.type === 'table') return this._queryTable(visual, opts, m);
     if (visual.type === 'scatter' && (visual.dimension == null || !this._col(visual.dimension))) return this._queryPoints(visual, opts, m);
     return this._queryGroups(visual, opts, m);

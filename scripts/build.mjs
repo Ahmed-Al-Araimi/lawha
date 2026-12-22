@@ -28,6 +28,12 @@ for (const subset of ['arabic', 'latin']) {
   }
 }
 
+// The display face: a geometric Kufi for the product name and the big titles only.
+for (const subset of ['arabic', 'latin']) {
+  const b64 = fs.readFileSync(path.join(root, 'node_modules/@fontsource/reem-kufi/files', `reem-kufi-${subset}-600-normal.woff2`)).toString('base64');
+  fontCss += `@font-face{font-family:"Reem Kufi";font-style:normal;font-display:swap;font-weight:600;src:url(data:font/woff2;base64,${b64}) format("woff2");unicode-range:${FONT_RANGES[subset]}}\n`;
+}
+
 const vendor = ['node_modules/xlsx/dist/xlsx.full.min.js', 'node_modules/echarts/dist/echarts.min.js'];
 // The chart library measures text through an LRU cache whose index is a plain object ({}), so a label that
 // is exactly "__proto__", "constructor" or "toString" reads an inherited member instead of a cache entry:
@@ -57,6 +63,7 @@ const put = (token, value) => {
 // on GitHub Pages over the one built into the exe (desktop/main.js).
 const pkgVersion = JSON.parse(read('package.json')).version;
 if (!/^\d+\.\d+\.\d+$/.test(pkgVersion)) throw new Error('package.json version must be x.y.z');
+if (!read('src/ui/brand.js').includes(`B.DEFAULT_VERSION = '${pkgVersion}';`)) throw new Error('src/ui/brand.js DEFAULT_VERSION must match package.json version');
 put('<meta name="application-name" content="Lawha">', `<meta name="application-name" content="Lawha">\n<meta name="lawha-build" content="${pkgVersion}">`);
 put('/*__FONTS__*/', fontCss);
 put('/*__CSS__*/', css);

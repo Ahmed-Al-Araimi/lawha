@@ -65,10 +65,13 @@
       backgroundColor: 'transparent',
       textStyle: { fontFamily: T.fontFamily, color: T.text },
       animation: !env.reduced && env.N.n <= 800,
-      animationDuration: 420,
-      animationDurationUpdate: 260,
+      // The first drawing builds up mark by mark (under a second in all); a filter answers at once.
+      animationDuration: 620,
+      animationDelay: function (i) { return Math.min(240, (i || 0) * 14); },
+      animationDurationUpdate: 320,
+      animationDelayUpdate: 0,
       animationEasing: 'cubicOut',
-      animationEasingUpdate: 'cubicOut',
+      animationEasingUpdate: 'cubicInOut',
       tooltip: U().tooltipBase(env.ctx, T)
     };
   }
@@ -187,11 +190,46 @@
     return { rows: rows.slice(0, max), more: U().t(env.ctx, 'viz.more', { n: env.F.int(rows.length - max) }) };
   }
 
+  // ---------------------------------------------------------------- forecast (line and area)
+  var DAY_MS = 86400000;
+  // The newest period is still filling up when the data stops before the period does: it is not learned from.
+  function partialLast(env) {
+    var u = U(), N = env.N, k = N.keys && N.keys[N.n - 1], meta = u.columnMeta(env.ctx, env.visual.dimension);
+    if (!k || !u.isNum(k.max) || k.max - k.min <= 7 * DAY_MS || !meta || !u.isNum(meta.max) || !(meta.distinct > N.n * 2)) return false;
+    return meta.max < k.max - DAY_MS;
+  }
+  // visual.forecast = number of periods to look ahead. -> { N (axis extended), lo, mid, hi, from } or null
+  function forecastOf(env) {
+    var v = env.visual, N = env.N, want = Math.min(60, Math.floor(+v.forecast || 0)), F = env.F;
+    if (!(want > 0) || !/^(line|area)$/.test(env.type) || !XD.forecast || N.series.length !== 1 || !N.keys || N.n < 6) return null;
+    if (v.sort && v.sort.by === 'label' && v.sort.dir === 'desc') return null;
+    var keys = N.keys, real = keys.filter(function (k) { return k && typeof k === 'object' && U().isNum(k.min); }).length;
+    if (real < N.n) return null; // a blank bucket sits on the axis: there is no single next period
+    var grain = (env.result && env.result.grain) || 'month', cut = partialLast(env) ? 1 : 0, known = N.n - cut;
+    var add = U().additive(N.series[0].agg);
+    var run = XD.forecast.run(N.series[0].data.slice(0, known).map(function (x) { return x == null && add ? 0 : x; }), { horizon: want + cut, season: XD.forecast.season(grain) });
+    if (!run) return null;
+    var next = XD.forecast.nextBuckets(keys[N.n - 1], grain, want), total = N.n + want, blank = function () { return new Array(total).fill(null); };
+    var out = { lo: blank(), mid: blank(), hi: blank(), from: known, run: run };
+    var last = N.series[0].data[known - 1];
+    out.lo[known - 1] = out.mid[known - 1] = out.hi[known - 1] = last == null ? 0 : last;
+    run.values.forEach(function (x, i) { out.mid[known + i] = x; out.lo[known + i] = run.lo[i]; out.hi[known + i] = run.hi[i]; });
+    var s0 = N.series[0];
+    out.N = Object.assign({}, N, {
+      n: total, cats: N.cats.concat(next.map(function (k) { return F.date(k.min, grain); })),
+      keys: keys.concat(next.map(function () { return undefined; })),
+      series: [Object.assign({}, s0, { data: s0.data.concat(new Array(want).fill(null)) })]
+    });
+    return out;
+  }
+
   // ---------------------------------------------------------------- bar / column / line / area / combo
   function axisChart(env) {
     var u = U(), c = C();
     var type = env.type, N = env.N, T = env.T, F = env.F, visual = env.visual, ctx = env.ctx;
     var rtl = F.dir === 'rtl', horizontal = type === 'bar';
+    var ahead = forecastOf(env), realKeys = N.keys;
+    if (ahead) N = env.N = ahead.N;
     var w = env.size.w, h = env.size.h, n = N.n, sel = env.sel;
     var series = N.series.slice(0, MAX_SERIES), S = series.length;
     var multi = S > 1;
@@ -248,12 +286,12 @@
       plotW = Math.max(60, w - labW - 40);
       catAxisLabel = Object.assign({}, labelBase, { width: labW, interval: 0 });
       if (zoom) {
-        var vz = { yAxisIndex: 0, width: 8, top: legendH + 10, bottom: 30, startValue: 0, endValue: win - 1, orient: 'vertical' };
+        var vz = { yAxisIndex: 0, width: u.coarse() ? 14 : 8, top: legendH + 10, bottom: 30, startValue: 0, endValue: win - 1, orient: 'vertical' };
         vz[rtl ? 'left' : 'right'] = 3;
         dataZoom = [
           sliderZoom(env, vz),
           // The wheel always scrolls the page; the inner list moves by dragging it or its slider.
-          { type: 'inside', yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: false, moveOnMouseMove: true, startValue: 0, endValue: win - 1 }
+          { type: 'inside', disabled: u.coarse(), yAxisIndex: 0, zoomOnMouseWheel: false, moveOnMouseWheel: false, moveOnMouseMove: true, startValue: 0, endValue: win - 1 }
         ];
       }
     } else {
@@ -335,12 +373,13 @@
       });
     });
     if (stacked) vmax = Math.max(vmax, maxTotal);
+    if (ahead) ahead.hi.forEach(function (x) { if (x != null && Math.abs(x) > vmax) vmax = Math.abs(x); });
     if (horizontal) {
       var tickW = u.textWidth(F.axisScale(vmax, 0)(vmax), '11px ' + T.fontFamily) + 22;
       valSplit = Math.round(u.clamp(plotW / (tickW * 1.9), 2, 5));
     }
     var valPrimary = valueAxis(env, 0, { splitNumber: valSplit, scale: false }, vmax);
-    if (type === 'line' && dmin <= dmax && dmin > 0 && (dmax - dmin) / dmax < 0.3) {
+    if (type === 'line' && !ahead && dmin <= dmax && dmin > 0 && (dmax - dmin) / dmax < 0.3) {
       // A narrow band far from zero: start the axis just under the data. The floor comes from the data
       // alone, so the card and its enlarged view share one baseline.
       var bandStep = niceStep((dmax - dmin) / 4 || dmax / 10);
@@ -379,12 +418,13 @@
     }
 
     // ---- series
-    var endRadius = horizontal ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : [4, 4, 0, 0];
-    var negRadius = allNeg ? endRadius : horizontal ? (rtl ? [0, 4, 4, 0] : [4, 0, 0, 4]) : [0, 0, 4, 4];
+    var endRadius = horizontal ? (rtl ? [5, 0, 0, 5] : [0, 5, 5, 0]) : [5, 5, 0, 0];
+    var negRadius = allNeg ? endRadius : horizontal ? (rtl ? [0, 5, 5, 0] : [5, 0, 0, 5]) : [0, 0, 5, 5];
     var barThickness = horizontal
       ? Math.min(22, Math.max(4, (plotH / Math.max(1, win)) * 0.62 / (stacked ? 1 : Math.max(1, barCount))))
       : Math.min(30, Math.max(3, (plotW / Math.max(1, win)) * 0.66 / (stacked ? 1 : Math.max(1, barCount))));
-    var showSymbols = n <= 40;
+    // One dot, on the latest value; the rest appear under the pointer.
+    var endAt = series.map(function (s) { for (var q = s.data.length - 1; q >= 0; q--) if (s.data[q] != null) return q; return -1; });
 
     // With a "split by" field every series is a member of that field: colour it by identity.
     var slots = visual.series ? slotsFor(env, visual.series, series.map(function (s) { return s.key !== undefined ? s.key : s.name; })) : null;
@@ -408,18 +448,20 @@
           data: data,
           yAxisIndex: si === comboLine ? 1 : 0,
           z: si === comboLine ? 4 : 3,
-          smooth: false,
+          smooth: n > 2 ? 0.42 : false,
+          smoothMonotone: 'x',
           connectNulls: false,
           sampling: n > 1500 ? 'lttb' : undefined,
           symbol: 'circle',
-          showSymbol: (showSymbols && !(area && stacked)) || !!sel || n === 1,
+          showSymbol: !(area && stacked) || !!sel || n === 1,
+          showAllSymbol: true,
           symbolSize: function (val, p) {
-            if (sel) return sel.has(p.dataIndex) ? 10 : (showSymbols && !(area && stacked) ? 5 : 0);
-            return n === 1 ? 9 : 6;
+            if (sel) return sel.has(p.dataIndex) ? 11 : 0;
+            return n === 1 ? 10 : p.dataIndex === endAt[si] ? 9 : 0;
           },
-          lineStyle: { width: area && stacked ? 1.5 : 2, color: color, cap: 'round', join: 'round', opacity: sel ? 0.55 : 1 },
-          itemStyle: { color: color, borderColor: T.surface, borderWidth: 1.5 },
-          emphasis: { focus: multi ? 'series' : 'none', scale: 1.5, lineStyle: { width: area && stacked ? 1.5 : 2 } },
+          lineStyle: { width: area && stacked ? 1.5 : 2.5, color: color, cap: 'round', join: 'round', opacity: sel ? 0.55 : 1 },
+          itemStyle: { color: color, borderColor: T.surface, borderWidth: 2 },
+          emphasis: { focus: multi ? 'series' : 'none', scale: 1.5, lineStyle: { width: area && stacked ? 1.5 : 2.5 } },
           blur: { lineStyle: { opacity: 0.25 }, itemStyle: { opacity: 0.25 }, areaStyle: { opacity: 0.06 } },
           label: {
             show: showLabels, position: 'top', distance: 6, color: T.text2, fontSize: 11, fontFamily: T.fontFamily,
@@ -427,6 +469,9 @@
           },
           labelLayout: { hideOverlap: true }
         };
+        if (!area && type === 'line' && !multi) {
+          ls.areaStyle = { opacity: 1, color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: c.alpha(color, 0.16) }, { offset: 1, color: c.alpha(color, 0) }] } };
+        }
         if (area) {
           if (stacked) {
             ls.stack = 'total';
@@ -436,7 +481,7 @@
               opacity: sel ? 0.6 : 1,
               color: {
                 type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-                colorStops: [{ offset: 0, color: c.alpha(color, multi ? 0.2 : 0.3) }, { offset: 1, color: c.alpha(color, 0.02) }]
+                colorStops: [{ offset: 0, color: c.alpha(color, multi ? 0.22 : 0.34) }, { offset: 1, color: c.alpha(color, 0.01) }]
               }
             };
           }
@@ -453,8 +498,14 @@
         return ls;
       }
 
-      // bars
-
+      // bars: the fill lightens a touch towards the value end, which gives a bar a direction
+      function sheen(col) {
+        var tip = c.mix(col, T.theme === 'dark' ? '#ffffff' : T.surface, T.theme === 'dark' ? 0.1 : 0.14);
+        var stops = [{ offset: 0, color: col }, { offset: 1, color: tip }];
+        return horizontal
+          ? { type: 'linear', x: rtl ? 1 : 0, y: 0, x2: rtl ? 0 : 1, y2: 0, colorStops: stops }
+          : { type: 'linear', x: 0, y: 1, x2: 0, y2: 0, colorStops: stops };
+      }
       for (i = 0; i < n; i++) {
         v = s.data[i];
         var st = null, lab = null;
@@ -481,7 +532,7 @@
         barCategoryGap: horizontal ? '34%' : '30%',
         itemStyle: stacked
           ? { color: color, borderRadius: 0, borderColor: T.surface, borderWidth: 1 }
-          : { color: color, borderRadius: endRadius },
+          : { color: sheen(color), borderRadius: endRadius },
         emphasis: { focus: 'none', itemStyle: { color: c.mix(color, T.theme === 'dark' ? '#ffffff' : '#0b1020', 0.14) } },
         label: {
           // Stacked: a single total at the end of each stack (set per item above).
@@ -501,6 +552,15 @@
       if (stacked) bs.stack = 'total';
       return bs;
     });
+    if (ahead) {
+      // The range the next values should fall in (8 times out of 10), and the expected path through it.
+      var fcColor = colors[0], ghost = { type: 'line', symbol: 'none', silent: true, smooth: 0.42, smoothMonotone: 'x', stack: 'fc', stackStrategy: 'all', lineStyle: { opacity: 0 }, itemStyle: { opacity: 0 }, emphasis: { disabled: true }, tooltip: { show: false }, z: 2 };
+      optSeries.push(
+        Object.assign({ id: 'fc-lo', name: '\u200Blo', data: ahead.lo }, ghost),
+        Object.assign({ id: 'fc-hi', name: '\u200Bhi', data: ahead.hi.map(function (x, q) { return x == null ? null : x - ahead.lo[q]; }), areaStyle: { color: c.alpha(fcColor, T.theme === 'dark' ? 0.24 : 0.16) } }, ghost),
+        { id: 'fc', name: '\u200Bfc', type: 'line', data: ahead.mid, symbol: 'circle', showSymbol: false, silent: true, smooth: 0.42, smoothMonotone: 'x', z: 4, lineStyle: { width: 2.5, type: [5, 5], color: fcColor, cap: 'round' }, itemStyle: { color: fcColor, borderColor: T.surface, borderWidth: 2 }, emphasis: { disabled: true } }
+      );
+    }
 
     // ---- tooltip
     var tooltip = Object.assign(u.tooltipBase(ctx, T), {
@@ -520,6 +580,10 @@
           rows.push({ color: colors[si], name: s.name, value: F.full(v, si), raw: v });
           if (si !== comboLine) { total += v; cnt++; }
         });
+        if (ahead && ahead.mid[i] != null && i >= ahead.from) {
+          rows.push({ color: colors[0], name: u.t(ctx, 'viz.forecast'), value: F.compact(ahead.mid[i], 0, true), raw: ahead.mid[i] });
+          rows.push({ name: u.t(ctx, 'viz.likely'), value: F.compact(ahead.lo[i], 0, true) + ' \u2013 ' + F.compact(ahead.hi[i], 0, true), raw: 0 });
+        }
         var spec = { title: catNames[i] };
         if (rows.length > 12) rows.sort(function (a, b) { return b.raw - a.raw; });
         var lim = tipRowsLimit(rows, env);
@@ -571,7 +635,7 @@
 
     return {
       option: option,
-      keys: N.keys,
+      keys: ahead ? realKeys : N.keys,
       pick: type === 'line' ? 'nearest' : type === 'area' ? 'column' : 'mark',
       horizontal: horizontal,
       stackedPick: stacked,
@@ -665,7 +729,7 @@
       legendW = Math.round(u.clamp(nameW + 84, 120, w * 0.46));
     } else if (h >= 190 && w >= 170) {
       lgRows = legendRows(env, names, w - 16, lgGap);
-      if (lgRows <= (h >= 280 ? 3 : 2)) {
+      if (lgRows <= (h >= 220 ? 3 : 2)) {
         legendMode = 'bottom';
         legendH = legendHeight(lgRows, lgGap) - 4;
       } else if (Math.min(w, h) >= 150) {
@@ -682,7 +746,7 @@
     var R = Math.max(18, Math.min(availW / 2 - (showLabels ? 44 : 8), availH / 2 - pad));
     var cx = legendMode === 'side' ? (rtl ? legendW + availW / 2 : availW / 2) : w / 2;
     var cy = availH / 2;
-    var inner = donut ? R * 0.62 : 0;
+    var inner = donut ? R * 0.66 : 0;
 
     var share = Object.create(null);
     parts.forEach(function (p) { share[p.name] = sum > 0 ? p.value / sum : 0; });
@@ -751,8 +815,8 @@
       avoidLabelOverlap: true,
       percentPrecision: 1,
       selectedMode: false,
-      itemStyle: { borderColor: T.surface, borderWidth: parts.length > 1 ? 2 : 0, borderRadius: donut ? 4 : 3 },
-      emphasis: { scale: true, scaleSize: 4, focus: 'none' },
+      itemStyle: { borderColor: T.surface, borderWidth: parts.length > 1 ? 3 : 0, borderRadius: donut ? 7 : 4 },
+      emphasis: { scale: true, scaleSize: 6, focus: 'none' },
       label: showLabels
         ? {
           show: true, position: 'outside', color: T.text2, fontSize: 11.5, fontFamily: T.fontFamily,
@@ -991,6 +1055,9 @@
     }];
     return { option: option, keys: N.keys, indexMap: indexMap, pick: 'mark' };
   };
+
+  // Shared with 25-more.js.
+  viz._chartParts = { base: base, legend: legend, valueAxis: valueAxis, colorAt: colorAt, slotsFor: slotsFor, otherColor: otherColor, isOther: isOther, tipRowsLimit: tipRowsLimit, wrapTwo: wrapTwo, slices: slices, noShare: noShare, DIM: DIM };
 
   // ---------------------------------------------------------------- gauge
   function niceCeil(v) {

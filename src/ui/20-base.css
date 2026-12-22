@@ -2,7 +2,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { block-size: 100%; margin: 0; }
 body {
-  background: var(--frame);
+  background: var(--chrome);
   color: var(--text);
   font: 400 var(--fs-body)/20px var(--font);
   -webkit-font-smoothing: antialiased;
@@ -43,10 +43,10 @@ button { cursor: pointer; }
 .btn--quiet { color: var(--muted); }
 .btn--quiet:hover:not(:disabled) { background: var(--active); color: var(--text); }
 .btn--primary { background: var(--primary); color: var(--on-primary); }
-.btn--primary:hover:not(:disabled) { opacity: 0.88; }
+.btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 88%, var(--text)); }
 .btn--danger { border-color: var(--control); background: var(--surface); color: var(--negative); }
 .btn--danger:hover:not(:disabled) { background: var(--negative-soft); border-color: var(--negative); }
-.btn--lg { block-size: 40px; padding-inline: 20px; font-size: 15px; }
+.btn--lg { block-size: 48px; padding-inline: 24px; border-radius: 12px; font-size: 16px; font-weight: 600; }
 .btn--link { padding-inline: 4px; color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--control); }
 .btn--link:hover:not(:disabled) { background: transparent; text-decoration-color: var(--text); }
 .btn--add { align-self: flex-start; padding-inline: 8px; margin-inline-start: -8px; }
@@ -98,7 +98,7 @@ select.input { padding-inline: 6px; text-overflow: ellipsis; }
   background: var(--surface); box-shadow: var(--shadow-float);
   animation: pop-in var(--fast) var(--ease);
 }
-@keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); } }
 .menu { display: grid; }
 .menu-item {
   display: flex; align-items: center; gap: 10px; inline-size: 100%; min-block-size: 32px; padding: 6px 10px;
@@ -120,9 +120,12 @@ select.input { padding-inline: 6px; text-overflow: ellipsis; }
 @keyframes fade-in { from { opacity: 0; } }
 .dialog {
   inline-size: min(480px, 100%); max-block-size: calc(100vh - 32px); overflow: auto; padding: 24px;
-  border: 1px solid var(--border); border-radius: var(--radius-card);
+  border: 1px solid var(--border); border-radius: 18px;
   background: var(--surface); box-shadow: var(--shadow-float);
+  animation: dialog-in var(--med) var(--ease);
 }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+.dialog-title:empty { display: none; }
 .dialog--wide { inline-size: min(600px, 100%); }
 .dialog-title { font-size: 18px; line-height: 26px; font-weight: 600; }
 .dialog-text { margin-block-start: 8px; color: var(--muted); font-size: 15px; line-height: 24px; }

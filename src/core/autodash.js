@@ -87,6 +87,34 @@
     return { n: n, measures: measures, dims: dims, cal: cal, times: times };
   }
 
+  /**
+   * What the sheet is about, in the order a reader cares: used by the automatic dashboard, the insights and the
+   * questions box, so the three always agree on "the" measure.
+   * -> { n, measures: [{ field, agg, col }], dims: [{ col, d }], cal: [{ col, d }], time: Column | null, entity, primary: { field, agg } }
+   */
+  A.profile = function (table) {
+    var info = analyse(table), n = info.n;
+    var M = info.measures.filter(function (m) { return m.score > -2; });
+    var named = M.filter(function (m) { return m.hint; });
+    M = named.concat(M.filter(function (m) { return !m.hint; }));
+    var entity = n >= 8 && M.length > 0 && !M_STRONG.test(norm(M[0].col.name)) && ((table && table.columns) || []).some(function (c) {
+      return c.role === 'id' && (c.distinct || 0) >= n * 0.98 && !(c.nulls > 0);
+    });
+    var count = { field: '*', agg: 'count' };
+    return {
+      n: n, entity: entity,
+      measures: M.map(function (m) { return { field: m.col.name, agg: entity ? 'avg' : m.agg, col: m.col }; }),
+      dims: info.dims.map(function (d) { return { col: d.col, d: d.d }; }),
+      cal: info.cal.map(function (d) { return { col: d.col, d: d.d }; }),
+      time: info.times[0] && !T_BAD.test(norm(info.times[0].col.name)) ? info.times[0].col : null,
+      primary: !M.length || entity ? count : { field: M[0].col.name, agg: M[0].agg }
+    };
+  };
+  /** The aggregation that suits a numeric column ('sum' or 'avg'). */
+  A.aggFor = aggFor;
+  A.kpiTitle = function (m, lang) { return kpiTitle(m, lang); };
+  A.measureTitle = function (m, lang) { return measureTitle(m, lang); };
+
   // Value per member of a dimension for one measure (sum / avg / count), straight from the rows.
   function memberValues(table, dimName, m) {
     var cols = table.columns || [], di = -1, mi = -1, i;
@@ -253,6 +281,7 @@
           extra.dateGrain = kpiTime.grain === 'year' ? 'year' : kpiTime.grain === 'quarter' ? 'quarter' : 'month';
           extra.sort = { by: 'label', dir: 'asc' };
         }
+        if (ki === 1) extra.highlight = true; // the first figure is the headline of the page
         add(baseVisual('kpi', extra));
         x += w;
       });
@@ -411,7 +440,7 @@
       title: opts.title || (genericName(table.name) ? t.dashboard : String(table.name)),
       lang: lang,
       theme: opts.theme === 'dark' ? 'dark' : 'light',
-      palette: opts.palette || 'default',
+      palette: opts.palette || 'muscat',
       sheet: table.name || '',
       pages: [{ id: 'p1', name: t.overview, visuals: visuals }],
       slicers: slicers
@@ -444,6 +473,17 @@
         v = baseVisual(type, { measures: [], sort: { by: 'label', dir: 'asc' }, layout: { x: 0, y: 0, w: 12, h: 5 } }); break;
       case 'matrix':
         v = baseVisual(type, { dimension: dim, series: D[1] ? D[1].col.name : (smallDim && smallDim.col.name !== dim ? smallDim.col.name : null), measures: [primary], sort: { by: 'label', dir: 'asc' }, layout: { x: 0, y: 0, w: 12, h: 5 } }); break;
+      case 'race':
+        v = baseVisual(type, { dimension: TM ? TM.col.name : dim, dateGrain: TM ? 'month' : null, series: dim && (!TM || dim !== TM.col.name) ? dim : null, measures: [primary.agg === 'avg' ? { field: '*', agg: 'count' } : primary], sort: { by: 'label', dir: 'asc' }, layout: { x: 0, y: 0, w: 8, h: 5 } }); break;
+      case 'heatmap':
+        v = TM ? baseVisual(type, { dimension: TM.col.name, dateGrain: TM.col.grain || 'day', measures: [primary], sort: { by: 'label', dir: 'asc' }, layout: { x: 0, y: 0, w: 12, h: 4 } })
+          : baseVisual(type, { dimension: dim, series: D[1] ? D[1].col.name : null, measures: [primary], layout: { x: 0, y: 0, w: 8, h: 5 } }); break;
+      case 'sankey': case 'sunburst':
+        v = baseVisual(type, { dimension: smallDim ? smallDim.col.name : dim, series: (D.filter(function (d) { return d.col.name !== (smallDim ? smallDim.col.name : dim) && d.d <= 20; })[0] || { col: { name: null } }).col.name, measures: [primary.agg === 'avg' ? { field: '*', agg: 'count' } : primary], topN: 12, layout: { x: 0, y: 0, w: type === 'sankey' ? 8 : 5, h: 5 } }); break;
+      case 'radar':
+        v = baseVisual(type, { dimension: (D.filter(function (d) { return d.d >= 3 && d.d <= 12; })[0] || D[0] || { col: { name: dim } }).col.name, measures: [primary], topN: 8, layout: { x: 0, y: 0, w: 5, h: 5 } }); break;
+      case 'funnel': case 'waterfall':
+        v = baseVisual(type, { dimension: dim, measures: [primary.agg === 'avg' ? { field: '*', agg: 'count' } : primary], topN: 8 }); break;
       case 'treemap':
         v = baseVisual(type, { dimension: dim, measures: [primary.agg === 'avg' ? { field: '*', agg: 'count' } : primary], topN: 20 }); break;
       default:
@@ -529,6 +569,7 @@
             if (typeChanged.indexOf(col.name) < 0) typeChanged.push(col.name);
           }
         });
+        if (Array.isArray(v.filters)) v.filters = v.filters.filter(function (f) { return f && f.field != null; }).map(function (f) { return Object.assign({}, f, { field: use(f.field, gone) }); });
         if (Array.isArray(v.columns)) v.columns = v.columns.filter(function (nm) { return nm != null; }).map(function (nm) { return use(nm, gone); });
         if (v.tableSort && v.tableSort.column != null) { c = find(v.tableSort.column); if (c) v.tableSort.column = c.name; }
         if (gone.length) v.missing = gone; else delete v.missing;

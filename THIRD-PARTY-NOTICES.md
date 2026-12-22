@@ -9,6 +9,7 @@ license. Their copyright notices are kept in the embedded copies.
 | [SheetJS Community Edition](https://sheetjs.com) (`xlsx`) | 0.20.3 | Reading `.xlsx`, `.xls`, `.xlsm`, `.csv` and `.tsv` files | Apache License 2.0 |
 | [Apache ECharts](https://echarts.apache.org) | 5.5.1 | Drawing the charts | Apache License 2.0 |
 | [IBM Plex Sans Arabic](https://github.com/IBM/plex) (via `@fontsource/ibm-plex-sans-arabic`) | 5.3.0 | The app font, Latin and Arabic, weights 400 to 700 | SIL Open Font License 1.1 |
+| [Reem Kufi](https://github.com/aliftype/reem-kufi) (via `@fontsource/reem-kufi`) | 5.3.1 | Product name and large titles, weight 600 | SIL Open Font License 1.1 |
 | [Electron](https://www.electronjs.org) (Windows app only) | 45.3.2 | The desktop window around the same page | MIT License |
 | [Chromium](https://www.chromium.org) (inside Electron) | as shipped with Electron | The rendering engine of the Windows app | BSD-style and others; the full list is `LICENSES.chromium.html` inside the exe |
 
@@ -46,6 +47,13 @@ Copyright 2019 IBM Corp. All rights reserved.
 This Font Software is licensed under the SIL Open Font License, Version 1.1, available with a FAQ at
 <https://openfontlicense.org>. The font files are embedded unchanged (WOFF2, as packaged by Fontsource) in the page and,
 for the start-mode window of the Windows app, in `desktop/fonts/`.
+
+## Reem Kufi
+
+Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1, available with a FAQ at
+<https://openfontlicense.org>. The font files are embedded unchanged (WOFF2, as packaged by Fontsource) in the page.
 
 ## Electron
 

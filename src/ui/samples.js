@@ -160,7 +160,7 @@
     if (!gen) throw new Error('Unknown sample: ' + id);
     if (typeof XLSX === 'undefined') throw new Error('XLSX is not available');
     var data = gen();
-    var ws = XLSX.utils.aoa_to_sheet(data.rows, { cellDates: true });
+    var ws = XLSX.utils.aoa_to_sheet(data.rows, { cellDates: true, UTC: true });
     ws['!cols'] = data.widths.map(function (w) { return { wch: w }; });
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, data.sheet);

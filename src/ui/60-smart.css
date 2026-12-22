@@ -1,0 +1,115 @@
+/* The questions box, "What stands out", explanations and the presentation. */
+
+/* ---------- the field in the page head ---------- */
+.tabs-tools { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; justify-content: flex-end; min-inline-size: 0; }
+.askbar {
+  display: flex; align-items: center; gap: 10px; flex: 0 1 380px; min-inline-size: 0; block-size: 38px; padding-inline: 14px 8px;
+  border: 1.5px solid var(--control); border-radius: 19px; background: var(--surface); color: var(--muted); text-align: start; cursor: text;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--med) var(--ease);
+}
+.askbar:hover { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.askbar .ico { color: var(--accent); }
+.askbar-text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.askbar-key { display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: var(--radius-chip); background: var(--active); color: var(--muted); font: 600 12px/1 var(--font); }
+.btn--present { block-size: 38px; border-radius: 19px; padding-inline: 14px; }
+
+/* ---------- the box ---------- */
+.ask-back { place-items: start center; padding-block-start: min(11vh, 110px); }
+.ask-panel {
+  display: flex; flex-direction: column; inline-size: min(760px, 100%); max-block-size: min(780px, calc(100vh - 140px)); overflow: hidden;
+  border: 1px solid var(--border); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow-float); animation: dialog-in var(--med) var(--ease);
+}
+.ask-form { display: flex; align-items: center; gap: 12px; flex: none; padding: 12px 12px 12px 20px; border-block-end: 1px solid var(--rule); }
+[dir="rtl"] .ask-form { padding: 12px 20px 12px 12px; }
+.ask-form > .ico { inline-size: 20px; color: var(--accent); }
+.ask-input { flex: 1; min-inline-size: 0; block-size: 44px; border: 0; background: none; color: var(--text); font-size: 20px; }
+.ask-input:focus-visible { outline: none; }
+.ask-input::placeholder { color: var(--faint); }
+[dir="ltr"] .ask-input:placeholder-shown { text-align: left; }
+[dir="rtl"] .ask-input:placeholder-shown { text-align: right; }
+.ask-body { flex: 1; min-block-size: 0; overflow: auto; display: grid; align-content: start; gap: 14px; padding: 18px 22px 20px; }
+.ask-label { color: var(--muted); font-size: 13px; font-weight: 500; }
+.ask-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 8px -10px 0; }
+.ask-q { display: flex; align-items: center; justify-content: space-between; gap: 10px; inline-size: 100%; min-block-size: 42px; padding: 8px 10px; border: 0; border-radius: var(--radius-control); background: none; text-align: start; font-size: 15px; }
+.ask-q > span:first-child { min-inline-size: 0; overflow-wrap: anywhere; }
+.ask-q:hover, .ask-q:focus-visible { background: var(--accent-soft); }
+.ask-q .ico { color: var(--faint); }
+.ask-answer { font-size: 20px; line-height: 30px; font-weight: 600; text-wrap: pretty; }
+.ask-read { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ask-read-label { color: var(--muted); font-size: 13px; }
+.ask-chip { padding: 2px 9px; border-radius: var(--radius-chip); background: var(--accent-soft); font-size: 13px; font-weight: 500; }
+.ask-chip.is-filter { background: var(--brass-soft); }
+.ask-chip.is-group { background: var(--active); }
+.ask-unused { color: var(--warning); font-size: 13px; }
+.ask-note { color: var(--muted); font-size: 13px; }
+.ask-chart { block-size: 320px; min-inline-size: 0; }
+.ask-chart--kpi { block-size: 150px; }
+.ask-chart--table, .ask-chart--matrix, .ask-chart--race { block-size: 360px; }
+.ask-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-miss { display: grid; gap: 6px; color: var(--muted); }
+.ask-miss .ask-answer { color: var(--text); }
+.ask-foot { display: flex; align-items: center; gap: 8px; flex: none; padding: 10px 22px; background: var(--raised); color: var(--muted); font-size: 12.5px; }
+.ask-foot .ico { color: var(--positive); }
+
+/* ---------- what stands out ---------- */
+.notes-strip { margin-block-end: 18px; }
+.notes-head { display: flex; align-items: center; gap: 8px; margin-block-end: 8px; color: var(--brass); }
+.notes-head h2 { flex: 1; color: var(--text); font-family: var(--display); font-size: 20px; line-height: 28px; font-weight: 600; word-spacing: 0.1em; }
+.notes-hide { opacity: 0; transition: opacity var(--fast) linear; }
+.notes-strip:hover .notes-hide, .notes-hide:focus-visible { opacity: 1; }
+@media (hover: none) { .notes-hide { opacity: 1; } }
+/* One ruled ledger, not a row of boxes: findings are read across like lines in a report. */
+.notes-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(264px, 1fr); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--control) transparent; border-block: 1px solid var(--border); }
+.note { display: flex; align-items: flex-start; gap: 12px; min-inline-size: 0; padding: 14px 18px 14px 14px; border: 0; background: none; text-align: start; scroll-snap-align: start; transition: background-color var(--fast) var(--ease); }
+[dir="rtl"] .note { padding: 14px 14px 14px 18px; }
+.notes-row .note + .note { border-inline-start: 1px solid var(--border); }
+.note:hover:not(:disabled) { background: var(--surface); }
+.note:disabled { cursor: default; }
+.note:focus-visible { outline-offset: -3px; }
+.note-ico { display: grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; border-radius: 9px; background: var(--brass-soft); color: var(--brass); }
+.note.is-up .note-ico { background: var(--positive-soft); color: var(--positive); }
+.note.is-down .note-ico { background: var(--negative-soft); color: var(--negative); }
+.note.is-warn .note-ico { background: var(--warning-soft); color: var(--warning); }
+.note-main { display: grid; gap: 3px; min-inline-size: 0; }
+.note-title { font-size: 14.5px; line-height: 21px; font-weight: 600; text-wrap: pretty; }
+.note-text { color: var(--muted); font-size: 13px; line-height: 19px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.notes-list { display: grid; margin-block-start: 14px; border-block-start: 1px solid var(--rule); }
+.notes-list .note { border-block-end: 1px solid var(--rule); padding-inline: 4px; }
+.notes-list .note-text { -webkit-line-clamp: none; }
+.notes-none { padding: 14px 4px; color: var(--muted); }
+
+.dialog--chart { inline-size: min(760px, 100%); }
+.sheet-chart { block-size: 340px; margin-block-start: 16px; min-inline-size: 0; }
+.explain { display: grid; gap: 6px; }
+.explain-text { color: var(--muted); font-size: 15px; line-height: 24px; }
+.explain-by { display: flex; align-items: center; gap: 10px; margin-block-start: 10px; min-inline-size: 0; }
+
+/* ---------- presentation ---------- */
+.present { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--frame); outline: none; }
+.present-stage { position: relative; min-block-size: 0; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: clamp(20px, 4.5vh, 56px) clamp(18px, 6vw, 110px) 20px; }
+.slide.from-end { animation: slide-end 420ms var(--ease); }
+.slide.from-start { animation: slide-start 420ms var(--ease); }
+@keyframes slide-end { from { opacity: 0; transform: translateX(40px); } }
+@keyframes slide-start { from { opacity: 0; transform: translateX(-40px); } }
+[dir="rtl"] .slide.from-end { animation-name: slide-start; }
+[dir="rtl"] .slide.from-start { animation-name: slide-end; }
+.slide-title { font-family: var(--display); font-size: clamp(26px, 4vw, 52px); line-height: 1.25; font-weight: 600; word-spacing: 0.1em; text-wrap: balance; }
+.slide-text { max-inline-size: 78ch; color: var(--muted); font-size: clamp(16px, 1.7vw, 22px); line-height: 1.55; }
+.slide-chart { flex: 1; min-block-size: 0; margin-block-start: 12px; padding: 18px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-card); }
+.slide--cover { justify-content: center; gap: 34px; }
+.slide--cover .slide-title { font-size: clamp(34px, 6.4vw, 88px); }
+.present-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.present-kpis[data-n="4"], .present-kpis[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.present-kpi { block-size: clamp(130px, 24vh, 210px); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); overflow: hidden; }
+.present-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px clamp(14px, 6vw, 110px) 14px; }
+.present-brand { display: flex; align-items: center; gap: 10px; min-inline-size: 0; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.present-brand span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.present-nav { display: flex; align-items: center; gap: 4px; flex: none; }
+.present-nav .btn { inline-size: 42px; block-size: 42px; }
+.present-nav .btn.is-on { background: var(--accent-soft); color: var(--accent); }
+.present-count { min-inline-size: 72px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.present-progress { position: absolute; inset-block-end: 0; inset-inline: 0; block-size: 4px; background: var(--active); }
+.present-progress i { display: block; block-size: 100%; background: var(--accent); transition: inline-size var(--med) var(--ease), width var(--med) var(--ease); }
+html.is-printing .notes-strip { display: none; }
+@media print { .notes-strip, .tabs-tools, .phonebar, .filter-veil, .present { display: none !important; } .card { box-shadow: none !important; } }

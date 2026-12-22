@@ -86,12 +86,16 @@
     if (!n.dimension) { v.dimension = null; v.series = null; }
     else if (!v.dimension && n.dimensionRequired) v.dimension = defaultDimension(v.type);
     if (!n.series) v.series = null;
+    if (v.type === 'race') { var tcol = v.dimension && app.fields.column(v.dimension); if (!tcol || tcol.type !== 'date') { var was = v.dimension, tm = cols(function (c) { return c.type === 'date'; })[0]; if (tm) { v.dimension = tm.name; v.dateGrain = 'month'; if (!v.series) v.series = was; } } }
+    if ((v.type === 'race' || v.type === 'sankey') && (!v.series || v.series === v.dimension)) { var other = cols(function (c) { return c.role === 'dimension' && c.name !== v.dimension && (c.distinct || 0) > 1 && (c.distinct || 0) <= 60; })[0]; if (other) v.series = other.name; }
+    if (v.type === 'heatmap' && v.dimension && !v.series) { var hc = app.fields.column(v.dimension); if (hc && hc.type === 'date') { if (!hc.grain) v.dateGrain = 'day'; } }
+    if (v.type !== 'line' && v.type !== 'area') delete v.forecast;
     var dim = v.dimension ? app.fields.column(v.dimension) : null;
     var isTime = !!dim && dim.type === 'date';
     v.dateGrain = isTime ? (v.dateGrain || 'auto') : null;
     if (!v.sort) v.sort = { by: 'value', dir: 'desc' };
     if (isTime) { v.sort = { by: 'label', dir: 'asc' }; v.topN = null; }
-    else if (/^(pie|donut|treemap|bar|column)$/.test(v.type) && v.topN == null && dim && (dim.distinct || 0) > 12) { v.topN = v.type === 'pie' || v.type === 'donut' ? 6 : 10; v.others = true; }
+    else if (/^(pie|donut|treemap|bar|column|radar|funnel|waterfall|sunburst|sankey)$/.test(v.type) && v.topN == null && dim && (dim.distinct || 0) > 12) { v.topN = v.type === 'pie' || v.type === 'donut' ? 6 : 10; v.others = true; }
     return v;
   }
   P.newVisual = function (type) {
@@ -310,6 +314,19 @@
     var multi = (v.measures || []).length > 1 || !!v.series;
     if (/^(bar|column|area|line|combo)$/.test(v.type) && multi) display.push(D().toggle(t('props.stacked'), !!v.stacked, function (on) { edit(function (cur) { cur.stacked = on; }); }));
     if (v.type !== 'table' && v.type !== 'matrix' && v.type !== 'kpi') display.push(D().toggle(t('props.showLabels'), !!v.showLabels, function (on) { edit(function (cur) { cur.showLabels = on; }); }));
+    if (v.type === 'kpi') display.push(D().toggle(t('props.highlight'), !!v.highlight, function (on) { edit(function (cur) { if (on) cur.highlight = true; else delete cur.highlight; }); }));
+    if (v.type === 'race') display.push(D().toggle(t('props.cumulative'), v.cumulative !== false, function (on) { edit(function (cur) { if (on) delete cur.cumulative; else cur.cumulative = false; }); }));
+    var axis = v.dimension ? app.fields.column(v.dimension) : null;
+    if ((v.type === 'line' || v.type === 'area') && axis && axis.type === 'date' && !v.series && (v.measures || []).length === 1) {
+      var ahead = h('input.input', { type: 'text', value: v.forecast ? app.numText(v.forecast) : '', inputMode: 'numeric', dir: 'ltr', autocomplete: 'off', spellcheck: false, maxLength: 2, 'data-fk': 'forecast', on: { input: function () {
+        var q = Math.round(app.numParse(ahead.value));
+        edit(function (cur) { if (isFinite(q) && q > 0) cur.forecast = Math.min(60, q); else delete cur.forecast; }, { coalesce: 'fc:' + id });
+      } } });
+      display.push(D().field(t('props.forecast'), ahead, t('props.forecastHint')));
+    }
+    if ((v.filters || []).length) body.appendChild(section(t('props.cardFilters'), [h('ul.cardfilters', null, v.filters.map(function (f, i) {
+      return h('li', null, [h('bdi', { text: XD.ask.describe(f, st().model, st().lang, st().digits) }), D().btn({ label: t('props.removeFilter'), icon: 'close', iconOnly: true, kind: 'quiet', onClick: function () { structural(function (cur) { cur.filters.splice(i, 1); if (!cur.filters.length) delete cur.filters; }); } })]);
+    }))]));
     if (display.length) body.appendChild(section(t('props.display'), display));
 
     body.appendChild(h('div.panel-foot', null, [

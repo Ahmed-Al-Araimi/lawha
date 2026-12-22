@@ -88,11 +88,11 @@ try {
     g.strokeStyle = '#c9d4d5'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2);
     g.fillStyle = '#58c2d6'; g.fillRect(0, H - 6, W, 6);
     g.drawImage(img, (W - 76) / 2, 30, 76, 76);
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#141a1b';
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#0a2f39';
     g.font = '600 26px Plex';
     g.direction = 'ltr'; g.fillText('Lawha', W / 2 - 52, 146);
     g.fillStyle = '#7b8a8c'; g.fillText('·', W / 2, 146);
-    g.fillStyle = '#141a1b'; g.direction = 'rtl'; g.fillText('لوحة', W / 2 + 46, 146);
+    g.fillStyle = '#0a2f39'; g.direction = 'rtl'; g.fillText('لوحة', W / 2 + 46, 146);
     g.font = '400 16px Plex'; g.fillStyle = '#3d4a4c';
     g.direction = 'ltr'; g.fillText('Starting…', W / 2, 182);
     g.direction = 'rtl'; g.fillText('جارٍ التشغيل…', W / 2, 206);

@@ -4,12 +4,12 @@
        which stay distinct at that size (scripts/desktop-icon.mjs). -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2f4043"/>
-      <stop offset="1" stop-color="#11181a"/>
+      <stop offset="0" stop-color="#12505f"/>
+      <stop offset="1" stop-color="#08262f"/>
     </linearGradient>
   </defs>
-  <rect x="48" y="48" width="928" height="928" rx="200" fill="url(#bg)" stroke="#6b8287" stroke-width="64"/>
+  <rect x="48" y="48" width="928" height="928" rx="200" fill="url(#bg)" stroke="#3d7c8a" stroke-width="64"/>
   <rect x="196" y="580" width="184" height="252" rx="36" fill="#ffffff" opacity=".85"/>
   <rect x="420" y="404" width="184" height="428" rx="36" fill="#ffffff" opacity=".95"/>
-  <rect x="644" y="208" width="184" height="624" rx="36" fill="#58c2d6"/>
+  <rect x="644" y="208" width="184" height="624" rx="36" fill="#ff9a4d"/>
 </svg>

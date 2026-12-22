@@ -102,9 +102,9 @@
 
     var fullStr = F.full(value, 0);
     var str = value != null && Math.abs(value) >= 1e5 ? F.compact(value, 0, true) : fullStr;
-    var maxFs = u.clamp(h * 0.27, 20, 38);
-    var fontOf = function (px) { return '600 ' + px + 'px ' + T.fontFamily; };
-    var availW = Math.max(40, w - 34);
+    var maxFs = u.clamp(h * 0.29, 20, 42);
+    var fontOf = function (px) { return '700 ' + px + 'px ' + T.fontFamily; };
+    var availW = Math.max(40, w - 38);
     var tw = u.textWidth(str, fontOf(maxFs));
     if (tw > availW && str === fullStr && value != null && Math.abs(value) >= 1000) {
       str = F.compact(value, 0, true);
@@ -120,6 +120,7 @@
     val.style.setProperty('--xdv-kpi-fs', fs + 'px');
     val.title = fullStr;
     box.appendChild(val);
+    countUp(st, env, val, value, str);
 
     if (showMeta) {
       var meta = u.el('div', 'xdv-kpi-meta');
@@ -129,7 +130,10 @@
       chip.appendChild(u.icon(dirn));
       chip.appendChild(u.el('span', 'xdv-num', F.pct(Math.abs(delta), 1)));
       meta.appendChild(chip);
-      if (w >= 150) meta.appendChild(u.el('span', 'xdv-kpi-vs', u.t(ctx, 'kpi.vsPrevious')));
+      var vs = u.t(ctx, 'kpi.vsPrevious');
+      // all of the words or none of them
+      if (u.textWidth(vs, '11.5px ' + T.fontFamily) + u.textWidth(chip.textContent, '600 12px ' + T.fontFamily) + 38 + 40 <= w) meta.appendChild(u.el('span', 'xdv-kpi-vs', vs));
+      else chip.title = vs;
       box.appendChild(meta);
     }
 
@@ -148,14 +152,45 @@
       box.appendChild(ex);
     }
 
-    if (showSpark) box.appendChild(sparkline(env, trend, st));
+    if (showSpark) {
+      var sp = sparkline(env, trend, st), sig = trend.join(',');
+      if (!env.reduced && !ctx.print && st.mem.spark !== sig) sp.classList.add('draw');
+      st.mem.spark = sig;
+      box.appendChild(sp);
+    }
     root.appendChild(box);
   };
+
+  // The figure runs from what the card showed before to the new value (from zero the first time), then settles on
+  // the exact text. A re-render with the same value (the row agreeing on one size) picks the run up where it is.
+  function countUp(st, env, el, to, text) {
+    var u = U(), F = env.F, prev = st.mem.kpi;
+    if (st.mem.kpiRaf) { cancelAnimationFrame(st.mem.kpiRaf); st.mem.kpiRaf = 0; }
+    if (to == null || env.reduced || env.ctx.print || typeof requestAnimationFrame !== 'function') { st.mem.kpi = { to: to, done: true }; return; }
+    if (typeof document !== 'undefined' && document.hidden) { st.mem.kpi = { to: to, done: true }; return; }
+    var run = prev && prev.to === to ? prev : { from: prev && u.isNum(prev.now != null ? prev.now : prev.to) ? (prev.now != null ? prev.now : prev.to) : 0, to: to, t0: performance.now(), done: false };
+    st.mem.kpi = run;
+    if (run.done || run.from === to) { run.done = true; return; }
+    var fullStr = F.full(to, 0), whole = text === fullStr, ms = 720;
+    var f = F.formatOf(0), round = whole && Number.isInteger(to) && !(f && f.kind === 'percent');
+    // Never narrower or wider than the final text while it runs: the box is sized by the real figure.
+    function frame(now) {
+      st.mem.kpiRaf = 0;
+      if (st.disposed || !el.isConnected) { run.done = true; return; }
+      var p = Math.min(1, Math.max(0, (now - run.t0) / ms)), e = 1 - Math.pow(1 - p, 4);
+      run.now = run.from + (to - run.from) * e;
+      if (p >= 1) { el.textContent = text; run.done = true; run.now = null; return; }
+      var x = round ? Math.round(run.now) : run.now;
+      el.textContent = whole ? F.full(x, 0) : F.compact(x, 0, true);
+      st.mem.kpiRaf = requestAnimationFrame(frame);
+    }
+    frame(performance.now());
+  }
 
   var sparkSeq = 0;
   function sparkline(env, data, st) {
     var u = U(), c = C(), T = env.T, rtl = env.F.dir === 'rtl';
-    var color = env.P[0] || T.accent;
+    var color = (env.ctx.hero && env.ctx.hero.spark) || env.P[0] || T.accent;
     var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
     var span = max - min || 1, m = data.length;
     var pts = data.map(function (v, i) {
@@ -164,7 +199,12 @@
       var y = max === min ? 50 : 10 + (1 - (v - min) / span) * 78;
       return [x, y];
     });
-    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('');
+    // a gentle curve through every point: handles stay level with the neighbours, so it never overshoots
+    var line = pts.map(function (p, i) {
+      if (!i) return 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+      var q = pts[i - 1], mx = ((q[0] + p[0]) / 2).toFixed(2);
+      return 'C' + mx + ' ' + q[1].toFixed(2) + ' ' + mx + ' ' + p[1].toFixed(2) + ' ' + p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+    }).join('');
     var first = pts[0], lastPt = pts[m - 1];
     var area = line + 'L' + lastPt[0].toFixed(2) + ' 100L' + first[0].toFixed(2) + ' 100Z';
     var wrap = u.el('div', 'xdv-spark');
@@ -173,18 +213,18 @@
     var gid = 'xdv-sg' + (st.id || 0) + '-' + (++sparkSeq);
     var defs = u.svg('defs');
     var grad = u.svg('linearGradient', { id: gid, x1: '0', y1: '0', x2: '0', y2: '1' });
-    grad.appendChild(u.svg('stop', { offset: '0', 'stop-color': color, 'stop-opacity': '0.24' }));
+    grad.appendChild(u.svg('stop', { offset: '0', 'stop-color': color, 'stop-opacity': '0.3' }));
     grad.appendChild(u.svg('stop', { offset: '1', 'stop-color': color, 'stop-opacity': '0' }));
     defs.appendChild(grad);
     svg.appendChild(defs);
     svg.appendChild(u.svg('path', { d: area, fill: 'url(#' + gid + ')', stroke: 'none' }));
     svg.appendChild(u.svg('path', {
-      d: line, fill: 'none', stroke: color, 'stroke-width': '2', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+      d: line, fill: 'none', stroke: color, 'stroke-width': '2.5', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
       'vector-effect': 'non-scaling-stroke'
     }));
     wrap.appendChild(svg);
     var dot = u.el('i');
-    dot.style.left = u.clamp(lastPt[0], 1.5, 98.5) + '%';
+    dot.style.left = 'calc(7px + (100% - 14px) * ' + (lastPt[0] / 100).toFixed(4) + ')';
     dot.style.top = lastPt[1] + '%';
     dot.style.background = color;
     wrap.appendChild(dot);

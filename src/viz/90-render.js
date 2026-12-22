@@ -3,7 +3,7 @@
   'use strict';
   var viz = (XD.viz = XD.viz || {});
 
-  var CANVAS = { bar: 1, column: 1, line: 1, area: 1, combo: 1, pie: 1, donut: 1, scatter: 1, treemap: 1, gauge: 1 };
+  var CANVAS = { bar: 1, column: 1, line: 1, area: 1, combo: 1, pie: 1, donut: 1, scatter: 1, treemap: 1, gauge: 1, heatmap: 1, radar: 1, funnel: 1, waterfall: 1, sunburst: 1, sankey: 1, race: 1 };
   var DOM = { kpi: 1, table: 1, matrix: 1 };
   var states = new WeakMap();
   var seq = 0;
@@ -49,6 +49,9 @@
       try { st.chart.dispose(); } catch (e) { warn(e); }
       st.chart = null;
     }
+    stopRace(st);
+    if (st.raceEl) { st.raceEl = null; st.root.classList.remove('has-race'); }
+    if (st.mem.kpiRaf) { cancelAnimationFrame(st.mem.kpiRaf); st.mem.kpiRaf = 0; }
     st.chartEl = null;
     st.chartType = null;
     st.built = null;
@@ -159,6 +162,7 @@
     st.chartEl.setAttribute('aria-label', describe(env, built));
 
     var sameType = st.chartType === type;
+    if (type !== 'race' && st.raceEl) { stopRace(st); st.raceEl.remove(); st.raceEl = null; st.root.classList.remove('has-race'); }
     if (sameType) carryOverViewState(st, built);
     if (st.noAnim) option.animation = false;
     st.built = built;
@@ -171,6 +175,63 @@
     st.zoomN = built.zoomN || 0;
     if (st.navIdx != null && st.navIdx >= navCount(st)) st.navIdx = null;
     if (built.treemap) fitTreemapLabels(st, env, built);
+    if (built.race) setupRace(st, env, built);
+  }
+
+  // ---------------------------------------------------------------- race (bars that overtake each other over time)
+  function stopRace(st) {
+    if (st.raceTimer) { clearTimeout(st.raceTimer); st.raceTimer = 0; }
+    if (st.race) st.race.playing = false;
+  }
+  function setupRace(st, env, built) {
+    var u = U(), R = built.race, ctx = env.ctx, last = R.frames.length - 1;
+    stopRace(st);
+    var first = !st.raceEl;
+    if (!first) st.raceEl.remove();
+    if (ctx.print || env.size.h < 150) { st.raceEl = null; st.root.classList.remove('has-race'); st.chart.resize(); return; }
+    var bar = u.el('div', 'xdv-race'), btn = u.el('button'), range = u.el('input'), out = u.el('output');
+    btn.type = 'button';
+    range.type = 'range'; range.min = 0; range.max = last; range.step = 1; range.value = last;
+    range.setAttribute('aria-label', u.t(ctx, 'viz.timeline'));
+    bar.appendChild(btn); bar.appendChild(range); bar.appendChild(out);
+    ['click', 'pointerdown'].forEach(function (e) { bar.addEventListener(e, function (x) { x.stopPropagation(); }); });
+    st.root.appendChild(bar);
+    st.raceEl = bar;
+    st.root.classList.add('has-race');
+    st.chart.resize();
+    var race = st.race = { at: last, playing: false };
+    function face() {
+      btn.setAttribute('aria-label', u.t(ctx, race.playing ? 'viz.pause' : 'viz.play'));
+      btn.title = btn.getAttribute('aria-label');
+      while (btn.firstChild) btn.removeChild(btn.firstChild);
+      var svg = u.svg('svg', { viewBox: '0 0 12 12', fill: 'currentColor', 'aria-hidden': 'true' });
+      svg.appendChild(u.svg('path', { d: race.playing ? 'M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z' : 'M3 1.2v9.6L10.8 6z' }));
+      btn.appendChild(svg);
+    }
+    function show(i, ms) {
+      race.at = i;
+      range.value = i;
+      out.textContent = R.labels[i];
+      range.setAttribute('aria-valuetext', R.labels[i]);
+      try { st.chart.setOption(R.option(i, ms), { lazyUpdate: false }); } catch (e) { warn(e); }
+    }
+    function step() {
+      if (st.disposed || st.race !== race || !race.playing) return;
+      if (race.at >= last) { race.playing = false; face(); return; }
+      show(race.at + 1, R.step);
+      st.raceTimer = setTimeout(step, R.step);
+    }
+    function play() {
+      if (race.at >= last) show(0, 0);
+      race.playing = true; face();
+      st.raceTimer = setTimeout(step, 260);
+    }
+    btn.addEventListener('click', function () { if (race.playing) { stopRace(st); face(); } else play(); });
+    range.addEventListener('input', function () { stopRace(st); face(); show(+range.value, 260); });
+    face();
+    show(last, 0);
+    // It runs by itself once, when it is first put in front of the reader; never under "reduce motion" or while editing.
+    if (first && !env.reduced && !st.noAnim && (ctx.onSelect || ctx.autoplay)) play();
   }
 
   /** Spoken summary of a chart: its title and its largest values. */
@@ -223,7 +284,7 @@
   // ---------------------------------------------------------------- keyboard
   function navCount(st) {
     var b = st.built;
-    if (!b || b.treemap || b.pick === 'none') return 0;
+    if (!b || b.treemap || b.byData || b.pick === 'none') return 0;
     if (b.indexMap) return b.indexMap.length;
     return b.keys ? b.keys.length : 0;
   }
@@ -314,7 +375,7 @@
       var nativeEvt = p.event && p.event.event;
       st._markEvt = nativeEvt || true;
       var idx = p.dataIndex;
-      if (b.treemap) idx = p.data && typeof p.data._i === 'number' ? p.data._i : -1;
+      if (b.treemap || b.byData) idx = p.data && typeof p.data._i === 'number' ? p.data._i : -1;
       else if (b.indexMap) idx = b.indexMap[p.dataIndex];
       if (idx == null || idx < 0) return; // a locally folded "Other" slice has no key
       u.clickSelect(st.ctx, b.keys, idx, nativeEvt);
@@ -394,7 +455,7 @@
         type: 'png',
         pixelRatio: opts.pixelRatio || 2,
         backgroundColor: opts.backgroundColor || U().tokens(st.ctx || {}).surface,
-        excludeComponents: ['toolbox', 'dataZoom']
+        excludeComponents: ['toolbox', 'dataZoom', 'visualMap']
       });
     } catch (e) { warn(e); return null; }
   }
@@ -452,6 +513,13 @@
     scatter: icon('<path d="M4 4v16h16" opacity=".45"/><circle cx="8.5" cy="15" r="1.6"' + FILL + '/><circle cx="12" cy="10.5" r="1.6"' + FILL + '/><circle cx="16" cy="13" r="1.6"' + FILL + ' opacity=".6"/><circle cx="17.5" cy="6.5" r="2.1"' + FILL + '/>'),
     treemap: icon('<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M12.5 4v16"/><path d="M12.5 12.5h8"/><path d="M16.5 12.5V20"/><rect x="3.5" y="4" width="9" height="16" rx="2.5"' + FILL + ' opacity=".22"/>'),
     gauge: icon('<path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="M12 14l3.6-4.6"/><circle cx="12" cy="14" r="1.3"' + FILL + '/>'),
+    heatmap: icon('<rect x="3.5" y="4" width="4.8" height="4.6" rx="1.2"' + FILL + ' opacity=".25"/><rect x="9.6" y="4" width="4.8" height="4.6" rx="1.2"' + FILL + '/><rect x="15.7" y="4" width="4.8" height="4.6" rx="1.2"' + FILL + ' opacity=".5"/><rect x="3.5" y="9.7" width="4.8" height="4.6" rx="1.2"' + FILL + ' opacity=".7"/><rect x="9.6" y="9.7" width="4.8" height="4.6" rx="1.2"' + FILL + ' opacity=".35"/><rect x="15.7" y="9.7" width="4.8" height="4.6" rx="1.2"' + FILL + '/><rect x="3.5" y="15.4" width="4.8" height="4.6" rx="1.2"' + FILL + '/><rect x="9.6" y="15.4" width="4.8" height="4.6" rx="1.2"' + FILL + ' opacity=".55"/><rect x="15.7" y="15.4" width="4.8" height="4.6" rx="1.2"' + FILL + ' opacity=".2"/>'),
+    radar: icon('<path d="M12 3.5l8 5.8-3 9.4H7L4 9.300z" opacity=".5"/><path d="M12 7l4.800 3.500-1.400 5.200-5.800.8L7.200 10z"' + FILL + ' opacity=".35"/><path d="M12 7l4.800 3.500-1.400 5.200-5.800.8L7.200 10z"/>'),
+    funnel: icon('<path d="M3.500 4.500h17l-2.200 4H5.700z"' + FILL + '/><path d="M6.400 10h11.200l-2 4H8.400z"' + FILL + ' opacity=".6"/><path d="M9.200 15.500h5.600L13.400 20h-2.800z"' + FILL + ' opacity=".35"/>'),
+    waterfall: icon('<path d="M3.500 20h17" opacity=".45"/><rect x="4" y="11" width="3" height="9" rx="1"' + FILL + '/><rect x="8.300" y="7" width="3" height="4" rx="1"' + FILL + ' opacity=".5"/><rect x="12.600" y="4.500" width="3" height="5" rx="1"' + FILL + ' opacity=".5"/><rect x="16.900" y="9.500" width="3" height="10.500" rx="1"' + FILL + '/>'),
+    sunburst: icon('<circle cx="12" cy="12" r="3"' + FILL + ' opacity=".35"/><circle cx="12" cy="12" r="5.600"/><circle cx="12" cy="12" r="8.800"/><path d="M12 3.200v5.200M19.600 16.400l-4.700-2.600M4.400 16.400l4.700-2.600M20.300 9.200l-2.900 1M6.500 19l1.700-2.500"/>'),
+    sankey: icon('<path d="M4 4v6M4 13.500V20M20 4v9M20 16v4"/><path d="M4.800 7C12 7 12 8 19.200 8M4.800 16.500C12 16.500 12 11 19.200 11M4.800 18.500c7.200 0 7.200-.5 14.400-.5" stroke-width="2.600" opacity=".45"/>'),
+    race: icon('<path d="M4 3.500v17"/><rect x="4" y="5" width="15" height="3.600" rx="1.200"' + FILL + '/><rect x="4" y="10.200" width="10" height="3.600" rx="1.200"' + FILL + ' opacity=".55"/><rect x="4" y="15.400" width="6.500" height="3.600" rx="1.200"' + FILL + ' opacity=".3"/><path d="M17 12l3 0M18.700 10.500L20.300 12l-1.600 1.500"/>'),
     table: icon('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M3.5 14.5h17"/><path d="M9.5 9.5v10"/>'),
     matrix: icon('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M3.5 14.5h17"/><path d="M9.2 4.5v15"/><path d="M14.9 4.5v15"/><rect x="9.2" y="9.5" width="5.7" height="5"' + FILL + ' opacity=".55"/><rect x="14.9" y="14.5" width="5.6" height="5"' + FILL + ' opacity=".25"/>')
   };
@@ -475,6 +543,13 @@
     T('pie', 'part', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: false }, 'Pie chart', 'دائري'),
     T('donut', 'part', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: false }, 'Donut chart', 'حلقي'),
     T('treemap', 'part', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: false }, 'Treemap', 'خريطة شجرية'),
+    T('sunburst', 'part', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: true }, 'Sunburst', 'شمسي'),
+    T('funnel', 'part', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: false }, 'Funnel', 'قمع'),
+    T('waterfall', 'comparison', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: false }, 'Waterfall', 'شلال'),
+    T('race', 'trend', false, { dimension: true, measures: [1, 1], series: true }, { dimension: true, series: true }, 'Bar race', 'سباق الأشرطة'),
+    T('heatmap', 'trend', false, { dimension: true, measures: [1, 1], series: false }, { dimension: true, series: true }, 'Heatmap', 'خريطة حرارية'),
+    T('sankey', 'relation', false, { dimension: true, measures: [1, 1], series: true }, { dimension: true, series: true }, 'Flow', 'تدفق'),
+    T('radar', 'comparison', false, { dimension: true, measures: [1, 6], series: false }, { dimension: true, series: true }, 'Radar', 'راداري'),
     T('scatter', 'relation', false, { dimension: true, measures: [2, 3], series: false }, { dimension: true, series: false }, 'Scatter chart', 'مبعثر'),
     T('gauge', 'figure', false, { dimension: false, measures: [1, 2], series: false }, { dimension: false, series: false }, 'Gauge', 'مقياس'),
     T('table', 'table', true, { dimension: false, measures: [0, 30], series: false }, { dimension: true, series: false }, 'Table', 'جدول'),
@@ -482,5 +557,5 @@
   ];
   viz.typeMap = {};
   viz.types.forEach(function (t) { viz.typeMap[t.type] = t; });
-  viz.version = '1.0.0';
+  viz.version = '2.0.0';
 })(globalThis.XD = globalThis.XD || {});

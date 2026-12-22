@@ -55,7 +55,7 @@
     if (!f) return t('slicer.all');
     if (f.kind === 'range') {
       var a = f.min == null ? '…' : app.fields.format(col && col.type === 'date' ? f.min : f.min, col);
-      var b = f.max == null ? '…' : app.fields.format(f.max, col);
+      var b = f.max == null ? '…' : app.fields.format(f.maxExclusive && col && col.type === 'date' ? f.max - 86400000 : f.max, col);
       return a + ' – ' + b;
     }
     var vals = f.values || [];
@@ -77,6 +77,7 @@
     var any = chips(list);
     bar.appendChild(list);
     bar.appendChild(side(any));
+    bar.appendChild(D().btn({ label: t('nav.done'), kind: 'primary', class: 'slicer-done', onClick: function () { app.mobile.filters(false); } }));
     // The bar keeps one line and one height: a filter chip appearing never pushes the charts down
     // from under the pointer. What does not fit scrolls sideways (wheel, drag, keyboard focus).
     bar.hidden = false;
@@ -100,6 +101,18 @@
     }
   };
   S.refresh = function () { S.render(); };
+  // Turns filters into slicer choices, adding a slicer for a column that has none. (The questions box uses it.)
+  S.applyAll = function (filters) {
+    var s = st(), fresh = filters.filter(function (f) { return !s.dash.slicers.some(function (sl) { return sl.field === f.field; }); });
+    if (fresh.length) app.change(function (d) { fresh.forEach(function (f) { d.slicers.push({ id: D().uid('s'), field: f.field, kind: S.defaultKind(app.fields.column(f.field)) }); }); });
+    filters.forEach(function (f) {
+      var sl = s.dash.slicers.filter(function (x) { return x.field === f.field; })[0];
+      if (!sl) return;
+      var col = app.fields.column(f.field), g = Object.assign({}, f);
+      if (g.kind === 'range' && g.maxExclusive && col && col.type === 'date') { g.max -= 86400000; if (col.max > g.max) g.max += 86399999; delete g.maxExclusive; }
+      apply(sl, g);
+    });
+  };
 
   // Chips for the cross-filters made by clicking charts. -> true when any filter (chip or slicer) is active
   function chips(box) {

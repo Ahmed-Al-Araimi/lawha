@@ -28,33 +28,32 @@
       app.data.pickFile().then(function (src) { if (src) app.data.open(src, 'new'); });
     } });
     var zone = h('div.dropzone', null, [
-      h('div.dropzone-grid', { 'aria-hidden': 'true' }, gridMark()),
-      h('p.dropzone-title', { text: t('landing.dropTitle') }),
-      h('p.dropzone-sub', { text: t('landing.dropSub') }),
       choose,
-      h('p.dropzone-formats', { text: t('landing.formats') })
+      h('div.dropzone-copy', null, [h('p.dropzone-title', { text: t('landing.dropTitle') }), h('p.dropzone-formats', { text: t('landing.formats') })])
     ]);
-    var facts = h('ul.facts', null, ['landing.fact1', 'landing.fact2', 'landing.fact3'].map(function (k) {
-      return h('li', null, [D().icon('check', 14), h('span', { text: t(k) })]);
-    }));
     var main = h('section.land-main', null, [
       h('h1.land-title', { text: t('landing.title') }),
       h('p.land-lead', { text: t('landing.lead') }),
       zone,
-      app.brand.offlineBadge(),
-      facts
+      app.mobile.canInstall() ? D().btn({ label: t(app.mobile.touch() ? 'app.install' : 'app.installDesk'), icon: 'phone', kind: 'ghost', class: 'btn--install', onClick: app.mobile.install }) : null,
+      app.brand.offlineBadge(true)
     ]);
+    var hero = h('div.land-hero', null, [main, h('div.hero-frame', null, app.hero.canvas())]);
+    var facts = h('ul.facts', null, [['search', 'landing.fact1'], ['bulb', 'landing.fact2'], ['refresh', 'landing.fact3']].map(function (k) {
+      return h('li', null, [D().icon(k[0], 18), h('span', { text: t(k[1]) })]);
+    }));
 
-    var samples = h('ul.picklist');
-    app.samples.list.forEach(function (sm) {
+    var samples = h('ul.picklist.picklist--tiles');
+    app.samples.list.forEach(function (sm, i) {
       samples.appendChild(h('li', null, h('button.pick', { type: 'button', on: { click: function () { app.data.openSample(sm.id); } } }, [
+        h('span.pick-art', { 'aria-hidden': 'true' }, art(i)),
         h('span.pick-main', null, [
           h('span.pick-title', { text: t(sm.titleKey, { y: XD.i18n.plain(2025) }), lang: sm.lang, dir: 'auto' }),
           h('span.pick-desc', { text: t(sm.descKey) })
         ]),
         h('span.pick-meta', null, [
           h('span.pill', { text: sm.lang === 'ar' ? t('landing.langAr') : t('landing.langEn') }),
-          h('span.pick-size', { text: XD.i18n.count('rows', sm.rows) + ' · ' + XD.i18n.count('cols', sm.cols) })
+          h('span.pick-size', { text: XD.i18n.count('rows', sm.rows) })
         ])
       ])));
     });
@@ -65,16 +64,14 @@
       h('section', null, [h('h2.side-title', { text: t('landing.recent') }), recents])
     ]);
 
-    root.appendChild(h('div.shell.shell--landing', null, [top, h('div.sheet', null, h('main.landing', null, [main, side, app.brand.footer()]))]));
+    root.appendChild(h('div.shell.shell--landing', null, [top, h('div.sheet', null, h('main.landing', null, [hero, facts, side, app.brand.footer()]))]));
     fillRecents(recents);
   };
 
-  // A drawn 12-column board: the thing a sheet becomes.
-  function gridMark() {
-    var cells = [[0, 0, 3, 1], [3, 0, 3, 1], [6, 0, 3, 1], [9, 0, 3, 1], [0, 1, 7, 3], [7, 1, 5, 3], [0, 4, 4, 2], [4, 4, 8, 2]];
-    return cells.map(function (c, i) {
-      return h('i', { class: i === 4 ? 'is-accent' : '', style: { gridColumn: (c[0] + 1) + ' / span ' + c[2], gridRow: (c[1] + 1) + ' / span ' + c[3] } });
-    });
+  // A small mosaic per sample: the shape of what it opens into.
+  function art(i) {
+    var cols = [[3, 5, 4, 6, 7, 6, 8], [8, 6, 5, 4, 3, 2, 2], [2, 3, 5, 4, 6, 8, 7], [5, 3, 6, 4, 7, 3, 5]][i % 4];
+    return cols.map(function (n, c) { return h('i', { style: { '--n': n, '--c': c } }); });
   }
 
   function fillRecents(box) {

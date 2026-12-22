@@ -1,83 +1,120 @@
-/* Lawha design tokens. Style: framed sheet. The chrome is one tinted frame, the work sits on a
-   sheet with a 1px edge and no shadow. Colour is spent on data; the primary action is near-black. */
+/* Lawha design tokens. Style: a sea-dark frame, a light board, white cards that carry the colour of the data.
+   Two faces: Reem Kufi (geometric Kufi) for the product name and the big titles, IBM Plex Sans Arabic for the rest.
+   Lagoon teal is the product; brass marks what Lawha found by itself (insights) and nothing else. */
 :root {
   --font: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Reem Kufi", "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
 
-  /* light: a frame tinted one low-chroma step toward the product's teal */
-  --frame: #f1f5f5;
+  --chrome: #0a2f39;       /* the frame around the board */
+  --chrome-2: #13424e;
+  --hero: #0b5c6a;         /* the highlighted number card */
+
+  --frame: #eef4f4;        /* the board (also the paper of an exported picture) */
   --surface: #ffffff;
-  --raised: #f5f7f7;
-  --active: #e8eded;
-  --border: #e2e8e8;
-  --rule: #edf1f1;
-  --control: #8a9395; /* control outlines: 3.1:1 on the white sheet (WCAG 1.4.11) */
-  --text: #101516;
-  --muted: #566062;
-  --faint: #667073;
-  --primary: #141a1b;
+  --raised: #f3f8f8;
+  --active: #e3eded;
+  --border: #dbe6e7;
+  --rule: #e8f0f0;
+  --control: #7f9094; /* control outlines: 3.3:1 on white (WCAG 1.4.11) */
+  --text: #0c2229;
+  --muted: #4b6067;
+  --faint: #5f747a;
+  --primary: #0b5c6a;
   --on-primary: #ffffff;
-  --accent: #1b6c80;
-  --accent-soft: #e3f0f3;
-  --mark-accent: #58c2d6;
-  --positive: #1e7b4f;
-  --positive-soft: #ebf6ef;
-  --positive-edge: #c4e3cf;
-  --negative: #c4242a;
-  --negative-soft: #ffedea;
+  --accent: #007b8b;
+  --accent-soft: #dcf1f3;
+  --mark-accent: #f0883a;
+  --brass: #9a6a00;
+  --brass-soft: #fdf3da;
+  --positive: #15744a;
+  --positive-soft: #e6f5ed;
+  --positive-edge: #bfe2cf;
+  --negative: #c0322f;
+  --negative-soft: #fdecea;
   --warning: #8a4b0f;
-  --warning-soft: #fff8e6;
-  --warning-edge: #f1d58a;
-  --grid: #e4e9e9;
-  --veil: rgba(16, 21, 22, 0.42);
-  --shadow-float: 0 12px 32px rgba(16, 21, 22, 0.14), 0 2px 6px rgba(16, 21, 22, 0.08);
+  --warning-soft: #fff6e0;
+  --warning-edge: #f0d391;
+  --grid: #e3ecec;
+  --veil: rgba(4, 24, 30, 0.5);
+  --shadow-card: 0 1px 2px rgba(10, 47, 57, 0.05), 0 6px 20px -8px rgba(10, 47, 57, 0.12);
+  --shadow-lift: 0 2px 4px rgba(10, 47, 57, 0.06), 0 14px 34px -10px rgba(10, 47, 57, 0.22);
+  --shadow-float: 0 18px 50px -8px rgba(4, 24, 30, 0.32), 0 2px 8px rgba(4, 24, 30, 0.1);
 
-  --radius-sheet: 16px;
-  --radius-card: 8px;
-  --radius-control: 6px;
-  --radius-chip: 4px;
+  --radius-sheet: 22px;
+  --radius-card: 14px;
+  --radius-control: 9px;
+  --radius-chip: 6px;
   --gap: 16px;
   --pad: 24px;
   --row-h: 60px;
-  --control-h: 32px;
-  --panel-w: 328px;
+  --control-h: 34px;
+  --panel-w: 336px;
 
   --fs-title: 24px;
-  --fs-section: 16px;
+  --fs-section: 17px;
   --fs-body: 14px;
   --fs-small: 12px;
 
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --fast: 120ms;
-  --med: 180ms;
+  --fast: 130ms;
+  --med: 220ms;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --frame: #0a0b0b;
-  --surface: #121313;
-  --raised: #1a1c1c;
-  --active: #242727;
-  --border: #272a2a;
-  --rule: #1c1f1f;
-  --control: #6b7272; /* 3.8:1 on the dark sheet */
-  --text: #f3f5f5;
-  --muted: #b4baba;
-  --faint: #959c9c;
-  --primary: #f3f5f5;
-  --on-primary: #0a0b0b;
-  --accent: #58c2d6;
-  --accent-soft: #11292e;
-  --mark-accent: #1b6c80;
-  --positive: #3fc07a;
-  --positive-soft: #0e1f16;
-  --positive-edge: #1f4330;
-  --negative: #e5566f;
-  --negative-soft: #2c1a20;
-  --warning: #e0b25a;
-  --warning-soft: #241d0f;
-  --warning-edge: #4a3b17;
-  --grid: #2a2d2d;
-  --veil: rgba(0, 0, 0, 0.6);
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --chrome: #04151a;
+  --chrome-2: #0f2f38;
+  --hero: #0c5a68;
+  --frame: #081b21;
+  --surface: #10232a;
+  --raised: #172e36;
+  --active: #21404a;
+  --border: #1e3a43;
+  --rule: #1a333b;
+  --control: #6b868d; /* 4.2:1 on the card */
+  --text: #eaf5f6;
+  --muted: #a9c0c5;
+  --faint: #8ca6ac;
+  --primary: #3fc4d4;
+  --on-primary: #04191f;
+  --accent: #4fd0df;
+  --accent-soft: #123d47;
+  --mark-accent: #f0883a;
+  --brass: #eebf5a;
+  --brass-soft: #33290f;
+  --positive: #5bd397;
+  --positive-soft: #10342a;
+  --positive-edge: #1f5442;
+  --negative: #ff8a80;
+  --negative-soft: #3a1f23;
+  --warning: #eebf5a;
+  --warning-soft: #2e2610;
+  --warning-edge: #5a481a;
+  --grid: #1d3841;
+  --veil: rgba(1, 9, 12, 0.66);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 14px 34px -8px rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
+}
+
+/* The top bar and the phone bar sit on the dark frame in both themes: every control inside reads these inks. */
+.topbar, .phonebar, .land-hero {
+  --surface: transparent;
+  --raised: rgba(255, 255, 255, 0.08);
+  --active: rgba(255, 255, 255, 0.14);
+  --border: rgba(255, 255, 255, 0.16);
+  --control: rgba(255, 255, 255, 0.34);
+  --text: #f1fafa;
+  --muted: #b9d3d8;
+  --faint: #9dbcc2;
+  --primary: #f1fafa;
+  --on-primary: #0a2f39;
+  --mark-accent: #f0883a;
+  --accent: #6fe0ec;
+  --accent-soft: rgba(111, 224, 236, 0.16);
+  --positive: #8ce9b6;
+  --positive-soft: rgba(140, 233, 182, 0.12);
+  --positive-edge: rgba(140, 233, 182, 0.34);
+  color: var(--text);
 }

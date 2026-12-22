@@ -18,8 +18,9 @@ html.is-printing .card-state .btn, html.is-printing .state-actions, html.is-prin
   #app, .shell, .sheet, .stage, .stage-canvas { display: block; block-size: auto; overflow: visible; }
   .topbar, .panel, .tabsrow, #xd-layer, #xd-toasts, #xd-dropveil, .focus-veil,
   .card-actions, .card-resize, .card-grip, .slicer-more, .slicer-side .btn, .chip-x, .grid-ghost, .slicers-hint { display: none !important; }
-  .sheet { margin: 0; border: 0; border-radius: 0; background: #fff; }
-  .stage-head { position: static; padding: 0 0 12px; border: 0; }
+  .sheet, .stage { margin: 0; border: 0; border-radius: 0; background: #fff; }
+  .shell, .stage-canvas { background: #fff; }
+  .stage-head { position: static; padding: 0 0 12px; border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .stage-canvas { padding: 0; }
   .print-title { position: static; inline-size: auto; block-size: auto; clip-path: none; white-space: normal; display: block; margin-block-end: 8px; font-size: 20px; line-height: 28px; font-weight: 600; }
   .slicerbar { border: 0; padding: 0; block-size: auto; flex-wrap: wrap; }

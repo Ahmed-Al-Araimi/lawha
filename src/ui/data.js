@@ -298,6 +298,7 @@
           var col = find(m.field);
           if (col && !app.fields.aggFits(m.agg, col) && typeChanged.indexOf(col.name) === -1) typeChanged.push(col.name);
         });
+        if (Array.isArray(v.filters)) v.filters = v.filters.filter(function (f) { return f && f.field != null; }).map(function (f) { return Object.assign({}, f, { field: use(f.field, gone) }); });
         if (Array.isArray(v.columns)) v.columns = v.columns.map(function (n) { return use(n, gone); });
         if (v.tableSort && v.tableSort.column != null) { var sc = find(v.tableSort.column); if (sc) v.tableSort.column = sc.name; }
         if (gone.length) { v.missing = gone; if (v.id) lost[v.id] = gone; } else delete v.missing;
@@ -384,6 +385,7 @@
           v.series = swap(v.series);
           if (v.series && v.series === v.dimension) v.series = null;
           (v.measures || []).forEach(function (m) { if (m) m.field = swap(m.field); });
+          (v.filters || []).forEach(function (f) { if (f) f.field = swap(f.field); });
           if (Array.isArray(v.columns)) v.columns = v.columns.map(swap);
           if (v.tableSort && v.tableSort.column != null) v.tableSort.column = swap(v.tableSort.column);
           var still = app.fields.missing(v);
@@ -829,7 +831,7 @@
     if (s.past.length > 80) s.past.shift();
     s.future = []; s.lastCoalesce = null;
     if (!s.dash.titleAuto && s.dash.title) { fresh.title = s.dash.title; delete fresh.titleAuto; }
-    fresh.palette = s.dash.palette || 'default';
+    fresh.palette = s.dash.palette || 'muscat';
     s.dash = fresh;
     s.dash.lang = s.lang; s.dash.theme = s.theme;
     s.pageId = null; s.selected = null; s.lost = {};

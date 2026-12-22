@@ -14,12 +14,12 @@
   var app = (XD.app = XD.app || {});
   var B = (app.brand = {});
 
-  B.DEFAULT_VERSION = '1.0.0';
+  B.DEFAULT_VERSION = '2.0.0';
   B.NAMES = { en: 'Lawha', ar: 'لوحة' };
   B.COMPANY = 'AI Vision';
   B.AUTHOR = 'Ahmed Al Araimi';
   // Icon colours of the light theme, for places with no CSS (favicon, the exe icon in assets/icon.svg).
-  B.ICON_COLORS = { bg: '#141a1b', fg: '#ffffff', accent: '#58c2d6' };
+  B.ICON_COLORS = { bg: '#0a2f39', fg: '#ffffff', accent: '#ff9a4d' };
 
   B.host = function () {
     try {

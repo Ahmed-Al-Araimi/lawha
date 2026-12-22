@@ -7,8 +7,10 @@ double-click in any modern browser on any PC. No server, no install, no network.
 ## Hard rules
 
 1. **Fully offline, file:// safe.** No CDN, no fetch of remote URLs, no ES modules
-   (`import`/`export`), no web workers loaded from files, no service worker.
-   Everything is inlined by `scripts/build.mjs`.
+   (`import`/`export`), no web workers loaded from files.
+   Everything is inlined by `scripts/build.mjs`. The one exception is the hosted copy `docs/app/` (`scripts/build-app.mjs`),
+   which adds a manifest, icons, a strict CSP and a service worker (`scripts/app/sw.js`) around the same page; the page itself
+   must keep working without any of them (`app.mobile.hosted()` guards every use).
 2. **Plain browser JS** (ES2020). Every source file is an IIFE that attaches to
    the single global namespace `XD`:
    `(function (XD) { 'use strict'; ... })(globalThis.XD = globalThis.XD || {});`
@@ -28,18 +30,20 @@ double-click in any modern browser on any PC. No server, no install, no network.
 
 | Area | Files | Namespace |
 |---|---|---|
-| Core data | `src/core/*.js`, `tests/*.test.js` (`viz-util.test.js` covers the pure helpers in `src/viz/10-util.js`), `tests/index.js` (loads every test file; `node --test tests/` needs it), `scripts/make-samples.mjs`, `samples/*` | `XD.parse`, `XD.engine`, `XD.autodash`, `XD.format` |
+| Core data | `src/core/*.js`, `tests/*.test.js` (`smart.test.js` covers forecast, insights, ask and visual filters; `viz-util.test.js` covers the pure helpers in `src/viz/10-util.js`), `tests/index.js` (loads every test file; `node --test tests/` needs it), `scripts/make-samples.mjs`, `samples/*` | `XD.parse`, `XD.engine`, `XD.autodash`, `XD.format`, `XD.forecast`, `XD.insights`, `XD.ask` |
 | Visuals | `src/viz/*.js` | `XD.viz` |
 | App shell | `src/ui/index.html`, `src/ui/*.css`, `src/ui/*.js`, `assets/icon.svg` | `XD.i18n`, `XD.app`, `XD.store`, `XD.exporter`, `XD.version` |
+| Phone app | `scripts/build-app.mjs`, `scripts/app/sw.js`, `assets/app/*` (icons, `--icons` redraws them), `docs/app/` (generated), `tests/phone.e2e.mjs` | `XD.app.mobile` |
 | Build | `scripts/build.mjs` (also runs a self-check of digits, labels, palettes and i18n keys), `scripts/viz-escape.mjs` | — |
-| Desktop exe | `desktop/*` (Electron main process, preloads, start-mode window, updater, signing), `package.json` (`build` config for electron-builder), `assets/*` except `assets/icon.svg` (`assets/icon-small.svg` included), `scripts/dist-exe.mjs`, `scripts/desktop-prepare.mjs`, `scripts/desktop-icon.mjs`, `scripts/release-notes.json`, `scripts/test-all.mjs`, `build/` (generated; only `build/icon.ico` and `build/splash.bmp` are versioned), `private/` (the release signing key; never committed), `docs/` (generated GitHub Pages site), `tests/desktop.e2e.mjs` | `window.lawhaHost` |
+| Desktop exe | `desktop/*` (Electron main process, preloads, start-mode window, updater, signing), `package.json` (`build` config for electron-builder), `assets/*` except `assets/icon.svg` (`assets/icon-small.svg` included), `scripts/dist-exe.mjs`, `scripts/desktop-prepare.mjs`, `scripts/desktop-icon.mjs`, `scripts/release-notes.json`, `scripts/test-all.mjs`, `build/` (generated; only `build/icon.ico` and `build/splash.bmp` are versioned), `private/` (the release signing key; never committed), `scripts/release.mjs` (one-command release, Windows), `docs/` (generated GitHub Pages site), `tests/desktop.e2e.mjs` | `window.lawhaHost` |
 | Repository | `README.md` (public GitHub landing page, English then Arabic), `LICENSE` (MIT), `THIRD-PARTY-NOTICES.md`, `.gitignore`, `release/RELEASE_NOTES.md` (body of the GitHub release) | — |
 | End to end | `tests/e2e.mjs`, `tests/screens/*` (the run's browser profile and downloads go to `tests/tmp/`, which it removes when it ends; keep throwaway scripts there too and delete them) | — |
 
 `src/ui/index.html` must contain these four placeholders, which the build fills:
 `/*__FONTS__*/` and `/*__CSS__*/` inside one `<style>`, `<!--__VENDOR__-->`
 (defines globals `XLSX`, `echarts`) and `<!--__APP__-->` just before `</body>`.
-The embedded font family is `"IBM Plex Sans Arabic"` (400/500/600/700, covers Latin + Arabic).
+The embedded font families are `"IBM Plex Sans Arabic"` (400/500/600/700, Latin + Arabic, all text and figures) and `"Reem Kufi"`
+(600, product name and large titles only: `--display`).
 
 ## Contract
 
@@ -146,13 +150,14 @@ No dimension gives one category ('All' / 'الكل', key null). Blank members ar
 
 ```js
 Dashboard = {
-  version: 1, title, lang: 'ar' | 'en', theme: 'light' | 'dark', palette: 'default' | 'oasis' | 'sunset' | 'jewel' | 'slate' | 'vivid',
+  version: 1, title, lang: 'ar' | 'en', theme: 'light' | 'dark', palette: 'muscat' (new dashboards) | 'default' | 'oasis' | 'sunset' | 'jewel' | 'slate' | 'vivid',
   sheet: 'Sheet1',
   pages: [{ id, name, visuals: Visual[] }],
   slicers: [{ id, field, kind: 'list' | 'dropdown' | 'dateRange' | 'numberRange' }]
 }
 Visual = {
-  id, type: 'kpi' | 'bar' | 'column' | 'line' | 'area' | 'pie' | 'donut' | 'scatter' | 'treemap' | 'table' | 'matrix' | 'combo' | 'gauge',
+  id, type: 'kpi' | 'bar' | 'column' | 'line' | 'area' | 'pie' | 'donut' | 'scatter' | 'treemap' | 'table' | 'matrix' | 'combo' | 'gauge'
+        | 'heatmap' | 'radar' | 'funnel' | 'waterfall' | 'sunburst' | 'sankey' | 'race',
   title,                       // '' = auto title from fields (XD.autodash.titleFor)
   dimension: 'Region' | null,  // column NAME (specs bind by name so a new file with the same headers just works)
   dateGrain: 'auto' | 'year' | 'quarter' | 'month' | 'week' | 'day' | null,
@@ -160,6 +165,10 @@ Visual = {
   measures: [{ field: 'Sales' | '*', agg: 'sum', label? }],   // field '*' + agg 'count' = row count
   sort: { by: 'value' | 'label', dir: 'asc' | 'desc' }, topN: 10 | null, others: true,
   stacked: false, showLabels: false,
+  filters?: Filter[],          // apply to this visual only, on top of the dashboard's; part of its fields (rebind, missing)
+  forecast?: 6,                // line / area, one measure over a date: periods to look ahead (XD.forecast)
+  highlight?: true,            // kpi: painted in the brand colour (app.heroTokens)
+  cumulative?: false,          // race: each period alone instead of running totals
   layout: { x, y, w, h },      // 12-column grid units
   missing?: string[],          // fields that vanished in the last data update; the shell shows "pick a replacement"
   // optional per type: table { columns?, tableSort?, pageSize?, dataBars? }, matrix { heat?, totals? },
@@ -189,6 +198,24 @@ XD.format.number(v, column.format, lang, opts?) ; XD.format.compact(v, lang, opt
   // opts: 'latn' | 'arab' | { digits }. compact also takes { format } (keeps currency / percent) and { precise: true }
   // (three significant digits: 1.05M). Also: percent, currency, value(v, column, lang), isoDate, localizeDigits, XD.format.digits.
 ```
+
+### XD.forecast, XD.insights, XD.ask (pure, bilingual, no network, no language model)
+
+```js
+XD.forecast.run(series, { horizon, season }) -> null | { values, lo, hi, method: 'level' | 'trend' | 'season', error, sigma, n }
+  // three smoothing models compete on held-back periods; lo..hi should hold about 8 times in 10; error = typical miss (share)
+XD.forecast.season(grain), nextBuckets(lastKey, grain, count)
+XD.autodash.profile(table) -> { n, measures, dims, cal, time, entity, primary }   // "the" measure; shared by all of these
+XD.insights.build(model, { lang, digits, limit }) -> [{ id, kind, tone, score, title, text, visual }]   // follows the filters
+  // kinds: change, mover, trend, odd, peak, next, leader, pareto, month, weekday, relation, gaps. A pattern needs a guard
+  // against noise (see the thresholds); every sentence must be checkable from its visual.
+XD.insights.explain(model, visual, opts) -> null | { measure, from, to, delta, pct, t0, t1, format, grain, dims: [{ field, items }] }
+XD.insights.steps(explained, dimIndex, lang, max) -> a waterfall Result (result.steps: 'total' | 'delta')
+XD.ask.parse(question, model, { lang }) -> { ok, intent: 'chart' | 'why' | 'insights', visual, understood, unused, reason }
+XD.ask.run(...) -> parse + { result, answer, empty? };  XD.ask.answer(visual, model, opts);  XD.ask.suggest(model, lang);  XD.ask.describe(filter, model, lang)
+  // Words -> longest column / value match -> bilingual idea lines (IDEAS) -> one-slip typos. New vocabulary goes in IDEAS / STOP.
+```
+Names from the sheet are wrapped in U+2068..U+2069 inside sentences, so they never reorder the other script.
 
 ### XD.viz
 
@@ -224,6 +251,9 @@ viz.ofTarget, viz.rows, viz.showingFirst, viz.sortBy, kpi.vsPrevious` (all defin
 XD.app is split across `app.js` (state, history, boot), `dom.js`, `data.js`, `workspace.js`, `grid.js`, `slicers.js`,
 `panels.js`, `landing.js`, `samples.js`, `brand.js`. The whole UI is built from JS into `<div id="app">`.
 
+- 2.0 modules: `ask.js` (`app.ask`, key `/` or Ctrl+K), `insights.js` (`app.insights`, strip above the grid + `explain`), `present.js`
+  (`app.present`), `mobile.js` (`app.mobile`: bottom bar, filter sheet, share menu, install, shared files), `hero.js` (landing mosaic).
+  Phone = `app.dom.phone()` = the media query at the top of `80-phone.css` (keep both equal); there popovers and dialogs are bottom sheets.
 - Landing: drop zone + file picker + four built-in samples (bilingual, generated in JS) + recent dashboards.
 - Multi-sheet picker; header-row override; column type / role override panel (*Data*). Overrides are re-parsed by
   `sheetToTable(..., { types, roles })`; an exported standalone copy (no workbook) converts values in the shell.
@@ -261,7 +291,7 @@ XD.app is split across `app.js` (state, history, boot), `dom.js`, `data.js`, `wo
 Exact wording (i18n keys `brand.*`, `status.*`, `about.*`, `update.*`, `mode.error`, `app.windowTitle`; both tables complete):
 product "Lawha" / "لوحة", company "AI Vision" (Latin script in Arabic text too), "Prepared by Ahmed Al Araimi — AI & Cybersecurity
 Expert" / "إعداد: أحمد العريمي — خبير الذكاء الاصطناعي والأمن السيبراني", offline promise "Works 100% offline. Your data never leaves
-this computer." / "يعمل دون اتصال بالإنترنت بالكامل. بياناتك لا تغادر جهازك أبداً." Online mode of the exe does not claim to be offline:
+this device." / "يعمل دون اتصال بالإنترنت بالكامل. بياناتك لا تغادر جهازك أبداً." Online mode of the exe does not claim to be offline:
 `brand.online*` "Your data never leaves this computer" + "Online mode: connects only to GitHub, for the app and its updates." (`B.privacyKey()`
 picks `offline` / `online`). Browser tab title "Lawha — AI Vision" (`app.windowTitle`; a dashboard is "<title> · Lawha — AI Vision"); the
 exe's window title is "Lawha · لوحة — AI Vision" ("لوحة · Lawha — AI Vision" in Arabic). `<meta name="author" content="Ahmed Al Araimi">` and
@@ -277,7 +307,7 @@ Copyright holder everywhere: "© 2026 Ahmed Al Araimi · AI Vision".
   in a shared (embedded) copy and on paper; `composePNG` draws it at the bottom edge of every PNG.
 - Mark: `app.dom.markSVG(size, { bg, fg, accent })` / `app.dom.mark(size)`: two number tiles over three rising columns, the tallest in
   the accent. The same mark is the tab icon (a data: URI added at boot) and `assets/icon.svg` (1024 square app icon for the exe).
-- `XD.version`: `window.lawhaHost.version` when the host gives one, otherwise `'1.0.0'` (`app.brand.DEFAULT_VERSION`).
+- `XD.version`: `window.lawhaHost.version` when the host gives one, otherwise `app.brand.DEFAULT_VERSION` (raise it with package.json).
 
 `window.lawhaHost` is set by the desktop exe preload before the page scripts run. It is absent in a browser, where everything above
 still works and About shows no desktop buttons. Every member is feature-detected and a throwing member is caught:
