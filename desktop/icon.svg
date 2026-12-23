@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
   <title>Lawha by AI Vision</title>
-  <!-- The Lawha mark (src/ui/dom.js D.markSVG) on a full app-icon square: two number tiles over three rising columns, the tallest in the accent.
+  <!-- The Lawha mark (src/ui/dom.js D.markSVG) on a full app-icon square: two number tiles over three rising columns, the tallest in dhow orange.
        The lighter rim keeps the tile visible on the dark Windows taskbar. assets/icon-small.svg is the simplified 16-24 px version. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2b3a3d"/>
-      <stop offset="1" stop-color="#0e1314"/>
+      <stop offset="0" stop-color="#12505f"/>
+      <stop offset="1" stop-color="#08262f"/>
     </linearGradient>
   </defs>
-  <rect x="38" y="38" width="948" height="948" rx="226" fill="url(#bg)" stroke="#55696d" stroke-width="28"/>
+  <rect x="38" y="38" width="948" height="948" rx="226" fill="url(#bg)" stroke="#3d7c8a" stroke-width="28"/>
   <rect x="219" y="219" width="259" height="146" rx="30" fill="#ffffff" opacity=".55"/>
   <rect x="546" y="219" width="259" height="146" rx="30" fill="#ffffff" opacity=".55"/>
   <rect x="219" y="658" width="156" height="147" rx="30" fill="#ffffff" opacity=".8"/>
   <rect x="434" y="541" width="156" height="264" rx="30" fill="#ffffff" opacity=".9"/>
-  <rect x="649" y="434" width="156" height="371" rx="30" fill="#58c2d6"/>
+  <rect x="649" y="434" width="156" height="371" rx="30" fill="#ff9a4d"/>
 </svg>
