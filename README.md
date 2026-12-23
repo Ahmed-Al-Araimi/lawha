@@ -8,9 +8,9 @@
 
 **Lawha by AI Vision** · Prepared by **Ahmed Al Araimi — AI & Cybersecurity Expert**
 
-[**Open the phone app**](https://ahmed-al-araimi.github.io/lawha/app/) · [**Download for Windows**](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-1.0.0-portable.exe) · [All downloads](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) · [العربية](#lawha-ar)
+[**Open the phone app**](https://ahmed-al-araimi.github.io/lawha/app/) · [**Download for Windows**](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-2.0.0-portable.exe) · [All downloads](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) · [العربية](#lawha-ar)
 
-<sub>On the release page, pick <b>Lawha-1.0.0-portable.exe</b> from the <b>Assets</b> list.</sub>
+<sub>On the release page, pick <b>Lawha-2.0.0-portable.exe</b> from the <b>Assets</b> list.</sub>
 
 </div>
 
@@ -50,21 +50,21 @@ Open **<https://ahmed-al-araimi.github.io/lawha/app/>** and add it to your home 
 
 ## Download
 
-**Windows 10 / 11 (64-bit):** download [`Lawha-1.0.0-portable.exe`](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-1.0.0-portable.exe) (on the [release page](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) it is in the **Assets** list) and double-click it. It is one file: nothing to install, nothing else needed. A small "Lawha · لوحة, Starting…" picture shows at once while it unpacks (a few seconds on the first start); there is no need to double-click again.
+**Windows 10 / 11 (64-bit):** download [`Lawha-2.0.0-portable.exe`](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-2.0.0-portable.exe) (on the [release page](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) it is in the **Assets** list) and double-click it. It is one file: nothing to install, nothing else needed. A small "Lawha · لوحة, Starting…" picture shows at once while it unpacks (a few seconds on the first start); there is no need to double-click again.
 
 The exe's file name carries its version: everything described on this page needs 2.0 or newer.
 
-**macOS, Linux or any other computer:** download `Lawha-1.0.0.html` from the [same release](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) and open it in any modern browser (Chrome, Edge, Firefox, Safari). It is the whole app in one file and works offline too.
+**macOS, Linux or any other computer:** download `Lawha-2.0.0.html` from the [same release](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) and open it in any modern browser (Chrome, Edge, Firefox, Safari). It is the whole app in one file and works offline too.
 
-The other files in the release are for the app itself: `latest.json` is read by the updater, and `Lawha-1.0.0-portable.exe.sha256` lets you check your download (`Get-FileHash Lawha-1.0.0-portable.exe` in PowerShell must print the same value).
+The other files in the release are for the app itself: `latest.json` is read by the updater, and `Lawha-2.0.0-portable.exe.sha256` lets you check your download (`Get-FileHash Lawha-2.0.0-portable.exe` in PowerShell must print the same value).
 
 ### First download: three warnings you may see
 
 Lawha is not code-signed yet (a certificate is a paid yearly subscription), so Windows and your browser do not know it yet. On a new PC:
 
-1. **The browser** may say *"Lawha-1.0.0-portable.exe isn't commonly downloaded"*. In Edge: point at the download, click the **…** menu, then **Keep**, then **Show more** and **Keep anyway**. In Chrome: **Keep** (or **Download suspicious file**).
+1. **The browser** may say *"Lawha-2.0.0-portable.exe isn't commonly downloaded"*. In Edge: point at the download, click the **…** menu, then **Keep**, then **Show more** and **Keep anyway**. In Chrome: **Keep** (or **Download suspicious file**).
 2. **Windows SmartScreen** may show a blue window, *"Windows protected your PC"*. Click the small **More info** link under the message (it is text, not a button), then the **Run anyway** button. Windows remembers this for that file. On Windows set to another language the window and its buttons are in that language (in Arabic: «مزيد من المعلومات» then «تشغيل على أي حال»).
-3. **Smart App Control** (some Windows 11 PCs): if Windows says *"Smart App Control blocked an app that may be unsafe"* and offers no way to run it, the exe cannot run on that PC until it is signed. Use `Lawha-1.0.0.html` in your browser instead: it is the same app and also works fully offline.
+3. **Smart App Control** (some Windows 11 PCs): if Windows says *"Smart App Control blocked an app that may be unsafe"* and offers no way to run it, the exe cannot run on that PC until it is signed. Use `Lawha-2.0.0.html` in your browser instead: it is the same app and also works fully offline.
 
 ## Start modes: Offline or Online
 
@@ -89,8 +89,8 @@ When a newer release is published, Lawha asks before doing anything. If you agre
 
 ## How to use
 
-1. **Open Lawha**: the phone app, the Windows app, or `Lawha-1.0.0.html` in your browser.
-2. **Drop a file** on the window, or press **Choose a file**. No file at hand? Try one of the built-in samples. On Windows you can also right-click an Excel file → **Open with** → **Choose another app** → **Choose an app on your PC**, and select the Lawha exe (Lawha does not register itself, so it is not in the list at first). Keep the exe's file name and folder after an update so this keeps working. From a command prompt: `Lawha-1.0.0-portable.exe "C:\Reports\Sales.xlsx"` (a path relative to the current folder works too).
+1. **Open Lawha**: the phone app, the Windows app, or `Lawha-2.0.0.html` in your browser.
+2. **Drop a file** on the window, or press **Choose a file**. No file at hand? Try one of the built-in samples. On Windows you can also right-click an Excel file → **Open with** → **Choose another app** → **Choose an app on your PC**, and select the Lawha exe (Lawha does not register itself, so it is not in the list at first). Keep the exe's file name and folder after an update so this keeps working. From a command prompt: `Lawha-2.0.0-portable.exe "C:\Reports\Sales.xlsx"` (a path relative to the current folder works too).
 3. **Explore.** Click a bar or slice to filter every other visual (Ctrl-click to add more). Use the filter bar at the top; **Clear filters** resets. Language (العربية / English), light or dark theme, colours and numerals are in the top bar.
 4. **Ask.** Press **/** (or the round button on a phone) and type a question. **Add to the dashboard** keeps the answer; **Filter the dashboard by this** applies its conditions. In the menu of a number card, **Explain the change** splits the latest change into its parts.
 5. **Edit.** Press **Edit** to drag cards, resize them from the corner, **Add visual**, or change a card's type, fields, aggregation, sort and title. Ctrl+Z / Ctrl+Y undo and redo. Wrong header row, sheet or column type? Open **Data**.
@@ -139,9 +139,9 @@ Released under the [MIT License](LICENSE), © 2026 Ahmed Al Araimi · AI Vision.
 
 **«لوحة» من AI Vision** · إعداد: **أحمد العريمي — خبير الذكاء الاصطناعي والأمن السيبراني**
 
-[**فتح تطبيق الهاتف**](https://ahmed-al-araimi.github.io/lawha/app/) · [**التنزيل لنظام Windows**](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-1.0.0-portable.exe) · [كل الملفات](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest)
+[**فتح تطبيق الهاتف**](https://ahmed-al-araimi.github.io/lawha/app/) · [**التنزيل لنظام Windows**](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-2.0.0-portable.exe) · [كل الملفات](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest)
 
-<sub>في صفحة الإصدار، نزّل الملف <b>Lawha-1.0.0-portable.exe</b> من قائمة <b>Assets</b>.</sub>
+<sub>في صفحة الإصدار، نزّل الملف <b>Lawha-2.0.0-portable.exe</b> من قائمة <b>Assets</b>.</sub>
 
 </div>
 
@@ -167,13 +167,13 @@ Released under the [MIT License](LICENSE), © 2026 Ahmed Al Araimi · AI Vision.
 
 ## التنزيل
 
-**Windows 10 و 11 (64 بت):** نزّل الملف [`Lawha-1.0.0-portable.exe`](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-1.0.0-portable.exe) (تجده في صفحة [الإصدار](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) ضمن قائمة **Assets**) وانقر عليه نقراً مزدوجاً. إنه ملف واحد: لا تثبيت ولا أي برنامج إضافي. تظهر فوراً صورة صغيرة «لوحة · Lawha، جارٍ التشغيل…» أثناء فك الملفات (بضع ثوانٍ في التشغيل الأول)، فلا حاجة إلى النقر مرة ثانية.
+**Windows 10 و 11 (64 بت):** نزّل الملف [`Lawha-2.0.0-portable.exe`](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest/download/Lawha-2.0.0-portable.exe) (تجده في صفحة [الإصدار](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) ضمن قائمة **Assets**) وانقر عليه نقراً مزدوجاً. إنه ملف واحد: لا تثبيت ولا أي برنامج إضافي. تظهر فوراً صورة صغيرة «لوحة · Lawha، جارٍ التشغيل…» أثناء فك الملفات (بضع ثوانٍ في التشغيل الأول)، فلا حاجة إلى النقر مرة ثانية.
 
 يحمل اسم الملف رقم إصداره، وكل ما ورد في هذه الصفحة يتطلب الإصدار 2.0 أو أحدث.
 
-**macOS أو Linux أو أي جهاز آخر:** نزّل الملف `Lawha-1.0.0.html` من [الإصدار نفسه](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) وافتحه في أي متصفح حديث (Chrome أو Edge أو Firefox أو Safari). التطبيق كله في هذا الملف، ويعمل دون اتصال أيضاً.
+**macOS أو Linux أو أي جهاز آخر:** نزّل الملف `Lawha-2.0.0.html` من [الإصدار نفسه](https://github.com/Ahmed-Al-Araimi/lawha/releases/latest) وافتحه في أي متصفح حديث (Chrome أو Edge أو Firefox أو Safari). التطبيق كله في هذا الملف، ويعمل دون اتصال أيضاً.
 
-أما بقية ملفات الإصدار فهي للتطبيق نفسه: يقرأ برنامج التحديث الملف `latest.json`، ويتيح لك الملف `Lawha-1.0.0-portable.exe.sha256` التحقق من سلامة التنزيل (يجب أن يطبع الأمر `Get-FileHash Lawha-1.0.0-portable.exe` في PowerShell القيمة نفسها).
+أما بقية ملفات الإصدار فهي للتطبيق نفسه: يقرأ برنامج التحديث الملف `latest.json`، ويتيح لك الملف `Lawha-2.0.0-portable.exe.sha256` التحقق من سلامة التنزيل (يجب أن يطبع الأمر `Get-FileHash Lawha-2.0.0-portable.exe` في PowerShell القيمة نفسها).
 
 ### التنزيل الأول: ثلاثة تنبيهات قد تظهر لك
 
@@ -181,7 +181,7 @@ Released under the [MIT License](LICENSE), © 2026 Ahmed Al Araimi · AI Vision.
 
 1. **المتصفح** قد يقول إن الملف «لا يتم تنزيله بشكل شائع». في Edge: مرّر المؤشر على التنزيل، وانقر قائمة **…**، ثم «الاحتفاظ»، ثم «إظهار المزيد»، ثم «الاحتفاظ على أي حال». وفي Chrome: «الاحتفاظ» (أو «تنزيل الملف المشبوه»).
 2. **Windows SmartScreen** قد يعرض نافذة زرقاء بعنوان «قام Windows بحماية الكمبيوتر». انقر الرابط الصغير «مزيد من المعلومات» تحت الرسالة (وهو نص وليس زراً)، ثم زر «تشغيل على أي حال». يتذكّر Windows اختيارك لهذا الملف. وفي Windows باللغة الإنجليزية تظهر الكلمات بالإنجليزية: **More info** ثم **Run anyway**، وعنوان النافذة *Windows protected your PC*. وقد تختلف صياغة العنوان قليلاً بين إصدارات Windows.
-3. **التحكم الذكي في التطبيقات** (Smart App Control، في بعض أجهزة Windows 11): إذا قال Windows إنه حظر تطبيقاً قد يكون غير آمن ولم يعرض أي طريقة للتشغيل، فلا يمكن تشغيل الملف على هذا الجهاز حتى يُوقَّع رقمياً. استخدم بدلاً منه الملف `Lawha-1.0.0.html` في متصفحك: إنه التطبيق نفسه، ويعمل دون اتصال بالإنترنت بالكامل أيضاً.
+3. **التحكم الذكي في التطبيقات** (Smart App Control، في بعض أجهزة Windows 11): إذا قال Windows إنه حظر تطبيقاً قد يكون غير آمن ولم يعرض أي طريقة للتشغيل، فلا يمكن تشغيل الملف على هذا الجهاز حتى يُوقَّع رقمياً. استخدم بدلاً منه الملف `Lawha-2.0.0.html` في متصفحك: إنه التطبيق نفسه، ويعمل دون اتصال بالإنترنت بالكامل أيضاً.
 
 ## وضعا التشغيل: دون اتصال أو متصل
 
@@ -206,7 +206,7 @@ Released under the [MIT License](LICENSE), © 2026 Ahmed Al Araimi · AI Vision.
 
 ## طريقة الاستخدام
 
-1. **افتح «لوحة»**: تطبيق Windows، أو الملف `Lawha-1.0.0.html` في متصفحك.
+1. **افتح «لوحة»**: تطبيق Windows، أو الملف `Lawha-2.0.0.html` في متصفحك.
 2. **أفلِت ملفك** على النافذة أو اضغط **اختيار ملف**. ليس لديك ملف الآن؟ جرّب إحدى البيانات النموذجية المضمّنة. وفي Windows يمكنك أيضاً النقر بزر الفأرة الأيمن على ملف Excel ← **فتح باستخدام** ← **اختيار تطبيق آخر** ← **اختيار تطبيق على الكمبيوتر**، ثم اختيار ملف «لوحة» (exe). لا تسجّل «لوحة» نفسها في Windows، لذلك لا تظهر في القائمة في المرة الأولى. أبقِ اسم الملف ومجلده كما هما بعد التحديث ليستمر ذلك في العمل.
 3. **استكشف.** انقر على عمود أو شريحة لتصفية بقية العناصر (Ctrl مع النقر لاختيار أكثر من قيمة). استخدم شريط التصفية في الأعلى، و**مسح التصفية** يعيد كل شيء. اللغة والمظهر الفاتح أو الداكن والألوان وشكل الأرقام في الشريط العلوي.
 4. **اسأل.** اضغط **/** (أو الزر الدائري في الهاتف) واكتب سؤالك. **إضافة إلى اللوحة** تحتفظ بالإجابة، و**تصفية اللوحة بهذا** تطبّق شروطها. ومن قائمة أي بطاقة رقم، يقسّم **تفسير التغيّر** آخر تغيّر إلى أجزائه.
